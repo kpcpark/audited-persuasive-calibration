@@ -1,0 +1,161 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, proof-free specification, exact Python verifier, or manuscript, please cite it using these metadata."
+type: software
+title: "Audited Persuasive Calibration: Quadratic Manipulation under Swap-Regret Audits, Multi-Receiver Decision-Calibration Breakdown, and Skepticism-Induced Epistemic Blackouts"
+version: "1.0.0"
+date-released: "2026-12-19"
+authors:
+  - family-names: "Lee"
+    given-names: "Yoon-Jong"
+    affiliation: "Independent Researcher"
+    email: "kpclee22@gmail.com"
+    orcid: "https://orcid.org/0009-0003-8085-8815"
+license: MIT
+doi: "10.5281/zenodo.25409564"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25409564"
+    description: "Zenodo archival Version DOI (v1.0.0)"
+  - type: doi
+    value: "10.5281/zenodo.25409563"
+    description: "Zenodo Concept DOI (always resolves to latest version)"
+repository-code: "https://github.com/kpcpark/audited-persuasive-calibration"
+url: "https://doi.org/10.5281/zenodo.25409563"
+keywords:
+  - persuasive calibration
+  - Bayesian persuasion
+  - calibration decision loss
+  - soft-binned calibration decision loss
+  - decision calibration
+  - swap regret
+  - multi-receiver information design
+  - ambiguity aversion
+  - Hurwicz skepticism
+  - Farkas duality
+  - formal verification
+  - Lean 4
+  - Mathlib4
+references:
+  - type: article
+    title: "Persuasive Calibration"
+    authors:
+      - family-names: "Feng"
+        given-names: "Yiding"
+      - family-names: "Tang"
+        given-names: "Wei"
+    year: 2025
+    doi: "10.48550/arXiv.2504.03211"
+    identifiers:
+      - type: other
+        value: "arXiv:2504.03211v1"
+    url: "https://arxiv.org/abs/2504.03211"
+  - type: conference-paper
+    title: "Testable and Actionable Calibration for Full Swap Regret"
+    authors:
+      - family-names: "Bairaktari"
+        given-names: "Konstantina"
+      - family-names: "Hu"
+        given-names: "Lunjia"
+      - family-names: "Nguyen"
+        given-names: "Huy L."
+      - family-names: "Ullman"
+        given-names: "Jonathan"
+    collection-title: "Advances in Neural Information Processing Systems (NeurIPS)"
+    year: 2026
+    doi: "10.48550/arXiv.2605.17749"
+    identifiers:
+      - type: other
+        value: "arXiv:2605.17749v2"
+    url: "https://arxiv.org/abs/2605.17749"
+  - type: article
+    title: "Persuasive Prediction via Decision Calibration"
+    authors:
+      - family-names: "Tang"
+        given-names: "Jingwu"
+      - family-names: "Zhang"
+        given-names: "Jiahao"
+      - family-names: "Fang"
+        given-names: "Fei"
+      - family-names: "Wu"
+        given-names: "Zhiwei Steven"
+    year: 2025
+    doi: "10.48550/arXiv.2505.16141"
+    identifiers:
+      - type: other
+        value: "arXiv:2505.16141v1"
+    url: "https://arxiv.org/abs/2505.16141"
+  - type: article
+    title: "Bayesian Persuasion"
+    authors:
+      - family-names: "Kamenica"
+        given-names: "Emir"
+      - family-names: "Gentzkow"
+        given-names: "Matthew"
+    journal: "American Economic Review"
+    volume: 101
+    issue: 6
+    start: 2590
+    end: 2615
+    year: 2011
+    doi: "10.1257/aer.101.6.2590"
+  - type: article
+    title: "A General Method for Comparing Probability Assessors"
+    authors:
+      - family-names: "Schervish"
+        given-names: "Mark J."
+    journal: "The Annals of Statistics"
+    volume: 17
+    issue: 4
+    start: 1856
+    end: 1879
+    year: 1989
+    doi: "10.1214/aos/1176347398"
+  - type: article
+    title: "Differentiating Ambiguity and Ambiguity Attitude"
+    authors:
+      - family-names: "Ghirardato"
+        given-names: "Paolo"
+      - family-names: "Maccheroni"
+        given-names: "Fabio"
+      - family-names: "Marinacci"
+        given-names: "Massimo"
+    journal: "Journal of Economic Theory"
+    volume: 118
+    issue: 2
+    start: 133
+    end: 173
+    year: 2004
+    doi: "10.1016/j.jet.2003.12.004"
+  - type: article
+    title: "Maxmin Expected Utility with Non-Unique Prior"
+    authors:
+      - family-names: "Gilboa"
+        given-names: "Itzhak"
+      - family-names: "Schmeidler"
+        given-names: "David"
+    journal: "Journal of Mathematical Economics"
+    volume: 18
+    issue: 2
+    start: 141
+    end: 153
+    year: 1989
+    doi: "10.1016/0304-4068(89)90018-9"
+  - type: conference-paper
+    title: "The Lean 4 Theorem Prover and Programming Language"
+    authors:
+      - family-names: "de Moura"
+        given-names: "Leonardo"
+      - family-names: "Ullrich"
+        given-names: "Sebastian"
+    collection-title: "Automated Deduction - CADE 28"
+    year: 2021
+    start: 625
+    end: 635
+  - type: conference-paper
+    title: "The Lean Mathematical Library"
+    authors:
+      - name: "The mathlib Community"
+    collection-title: "Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)"
+    year: 2020
+    start: 367
+    end: 381

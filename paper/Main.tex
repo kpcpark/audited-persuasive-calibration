@@ -1,0 +1,849 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\emergencystretch=2.2em
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Audited Persuasive Calibration: Quadratic Manipulation under Swap-Regret Audits, Multi-Receiver Decision-Calibration Breakdown, and Skepticism-Induced Epistemic Blackouts},
+  pdfauthor={Yoon-Jong Lee}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\id}[1]{\textup{\texttt{#1}}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\ECE}{\mathrm{ECE}}
+\newcommand{\VCDL}{\mathrm{VCDL}}
+\newcommand{\CDL}{\mathrm{CDL}}
+\newcommand{\SCFDL}{\mathrm{SCFDL}}
+\newcommand{\SCDL}{\mathrm{SCDL}}
+\newcommand{\DistCal}{\mathrm{DistCal}}
+\newcommand{\DecCE}{\mathrm{DecCE}}
+\newcommand{\LPSCDL}{\mathrm{LP\text{-}SCDL}}
+\newcommand{\LPECE}{\mathrm{LP\text{-}ECE}_1}
+\newcommand{\thbar}{\bar{\theta}}
+
+\title{Audited Persuasive Calibration:\\[3pt]
+{\Large Quadratic Manipulation under Swap-Regret Audits,\\
+Multi-Receiver Decision-Calibration Breakdown,\\
+and Skepticism-Induced Epistemic Blackouts}}
+
+\author{
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}; ORCID: \url{https://orcid.org/0009-0003-8085-8815}. Archival Zenodo deposit: Concept DOI \url{https://doi.org/10.5281/zenodo.25409563} (v1.0.0: \url{https://doi.org/10.5281/zenodo.25409564}). Standalone Lean~4.36.0 + Mathlib4 formalization (all 11 \texttt{.lean} files with Lean~4.36 \texttt{module} headers), proof-free specification \texttt{PersuasiveCal/Statement.lean} (803 lines, 48,933 bytes), line-by-line review guide \texttt{REVIEW\_GUIDE.md}, structured metadata \texttt{formalization.yaml} (v0.4), and pure-stdlib Zero-Float exact Python verification suite at \url{https://github.com/kpcpark/audited-persuasive-calibration}.} \\
+  \small Independent Researcher
+}
+
+\date{December 19, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We develop a three-parameter theory $(\varepsilon, m, \gamma)$ of audited persuasive calibration with audit budget $\varepsilon \ge 0$, soft-binning resolution $m \ge 1$, and Hurwicz skepticism $\gamma \in [0, 1]$, unifying and extending Feng--Tang (arXiv:2504.03211v1), Bairaktari--Hu--Nguyen--Ullman (NeurIPS~2026 Oral, arXiv:2605.17749v2), and Tang--Zhang--Fang--Wu (arXiv:2505.16141v1). First, an exact finite discrete $\SCDL_m$ hinge-sum identity and two-step coupling sharpen Bairaktari et al.\ Theorem~6.1 to $\DistCal(\cD) \le \sqrt{2\,\SCDL(\cD)} + \frac{3}{2}\,\SCDL(\cD)$, while uniform grid shifts expose a $d=1$ dead zone, same-instance strict three-way separation $\ECE_1 < \CDL < \SCDL$ ($m = 2^k \ge 8$), and a $\sqrt{1-\rho}$ inversion of Feng--Tang Theorem~3.1(1). Second, we prove single-instance four-way separation $\ECE_1 < \CDL < \SCDL < \DecCE$ ($m = 2^k \ge 64$), tight $\Omega(K\varepsilon)$ welfare collapse, and the sharp $(N,d)$ dichotomy at $\DecCE = 0$: universal equivalence to perfect calibration for $d=1$ versus an exact $N=2, d=2$ breakdown supremum $\pi_{01}^\star > 0$ certified by two seven-term dual identities. Third, resolving Feng--Tang \S1.2, we map the complete three-regime $(\varepsilon,\gamma)$ phase diagram for $\gamma$-skeptical receivers, revealing a discontinuous blackout cliff and a $1/\tau$ window where honest predictors black out while strategic inflation survives. Fourth, addressing Feng--Tang \S1.3, we prove dyadic $\SCDL$ collapse, fixed-threshold $K\times$ revelation failure, algebraic Farkas strong duality for an exact $O(m^2+nm)$ perspective LP, and deterministic \textsc{Subset-Sum}, \textsc{Partition}, and $\infty\times$ integrality dichotomies across all five metrics. All results are verified in Lean~4.36.0 + Mathlib4 (10,006 lines, 153 source theorems, zero \texttt{sorry}, no custom axioms).
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+When a misaligned predictor (principal) supplies probabilistic forecasts $p \in [0, 1]$ to human or downstream decision-makers (receivers) under an external calibration audit $\mathsf{M}(\tilde{f}) \le \varepsilon$, strategic manipulability and epistemic trust are governed by three interacting operational levers:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \emph{Audit tolerance budget ($\varepsilon \ge 0$):} The maximum calibration error permitted by the external auditor. At $\varepsilon = 0$, perfect calibration recovers classical Bayesian persuasion~\cite{blackwell1953,kamenica2011}; for $\varepsilon > 0$, strategic miscalibration expands the sender's persuasion frontier.
+  \item \emph{Soft-binning grid resolution ($m \in \N_{\ge 1}$):} Finite-sample testable and actionable full swap-regret audits evaluate predictions on a discrete grid $G_m = \{0, 1/m, \dots, 1\}$ via linear-hat soft binning ($\SCDL_m$ and dyadic self-balancing $\SCDL$), interpolating between coarse grid audits and unrounded swap-regret calibration ($\VCDL$/$\CDL$).
+  \item \emph{Receiver skepticism weight ($\gamma \in [0, 1]$):} An audit-aware receiver observing $(p, \pi(p))$ and knowing $\mathsf{M}(\tilde{f}) \le \varepsilon$ interpolates via canonical $\gamma$-Hurwicz ambiguity aversion~\cite{ghirardato2004} between naive face-value trust ($\gamma = 0$) and worst-case Gilboa--Schmeidler maximin discounting ($\gamma = 1$)~\cite{gilboa1989}.
+\end{enumerate}
+
+Three canonical 2025--2026 works establish distinct pillars of this landscape while leaving sharp structural and strategic questions open.
+Feng and Tang~\cite{feng2025} (Anchor~A1) introduced \emph{persuasive calibration} under $\ECE_t \le \varepsilon$, proving that optimal $\ECE_1$-constrained predictors concentrate miscalibration in the tails $[0, p_L] \cup [p_H, 1]$ with a perfectly calibrated middle interval $[p_L, p_H]$ (Theorem~3.1), bounding support size by $n + 2$ (Proposition~3.3), and establishing a revelation principle (Lemma~5.2) and polynomial-time LP (Theorem~5.1). Anchor~A1 explicitly left three directions open (Sections~1.2--1.3): calibration audits beyond $\ECE_t$, audit-aware receivers who doubt predictions when $\varepsilon$ grows large, and optimal deterministic $(\varepsilon, \ell_t)$-calibrated predictors.
+Bairaktari, Hu, Nguyen, and Ullman~\cite{bairaktari2026} (Anchor~A2, NeurIPS~2026 Oral) introduced \emph{Soft-Binned Calibration Decision Loss} ($\SCDL_m$ and dyadic $\SCDL$), proving full swap-regret actionability under soft-rounded best response (Theorem~4.2), $O(T^{-1/2}\log T)$ sample testability (Theorem~7.1), and asymptotic equivalence $\Omega(\DistCal^2) \le \SCDL \le O(\sqrt{\DistCal})$ (Theorem~6.1), while restricting explicitly to passive evaluation of a fixed predictor without strategic persuasion, explicit constants, or optimization duality.
+Tang, Zhang, Fang, and Wu~\cite{tang2025} (Anchor~A3) formulated multi-receiver persuasive prediction under \emph{Decision Calibration Error} ($\DecCE \le \gamma$), proving $2L|A|\gamma$ swap regret (Theorem~2.1), minimax learning (Theorem~3.1), and exact equivalence between $\DecCE = 0$ and $\mathrm{BayesOPT}$ strictly for a single receiver $N = 1$ at $\gamma = 0$ (Lemma~4.2, Theorem~4.1), leaving multi-receiver ($N \ge 2$) equivalence and $\varepsilon > 0$ cross-audit comparisons open.
+
+In this work, we conservatively unify and extend~\cite{feng2025,bairaktari2026,tang2025} using exactly three free parameters $(\varepsilon, m, \gamma)$ over finite discrete distributions. All classical tools (Schervish~\cite{schervish1989}, Kamenica--Gentzkow~\cite{kamenica2011}) and baseline theorems of Anchors~A1--A3 are formally isolated and recovered in a clean foundation module (\id{FoundationSpec\_Prop}) before establishing four universally quantified theorems and five constructive non-vacuity witnesses.
+
+\subsection{Summary of main results}\label{subsec:summary}
+
+All four headline theorems and five constructive witnesses are universally quantified over finite discrete domains and exact real/rational arithmetic in Lean~4.36.0 + Mathlib4~\cite{demoura2021,mathlib2020}:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Discrete $\SCDL_m$ hinge-sum identity, explicit-constant $\DistCal$ tightening, quadratic manipulation explosion, and $\sqrt{1-\rho}$ inversion (Theorem~\ref{thm:main1}, Section~\ref{sec:main1}).}
+  For every finite-support distribution $\cD$ and grid $m \ge 1$, the exact finite discrete sum identity
+  \[
+    \frac{1}{m}\sum_{i=0}^{m-1} \SCFDL_{m,i}(\cD) \;=\; \sum_{j=0}^{m} \pi_j\,\phi_m(j, q_j),
+    \qquad \frac{1}{2}\!\left(\left|q_j - \frac{j}{m}\right| - \frac{1}{m}\right)_{\!+}^{\!2} \le \phi_m(j, q_j) \le \frac{1}{2}\!\left(q_j - \frac{j}{m}\right)^{\!2},
+  \]
+  combines with an explicit two-step finite coupling $\DistCal(\cD) \le \frac{1}{2m} + \ECE_1(\cD_m)$ to sharpen Anchor~A2 Theorem~6.1 to the explicit-constant inequality
+  \[
+    \DistCal(\cD) \;\le\; \sqrt{2\,\SCDL(\cD)} + \frac{3}{2}\,\SCDL(\cD).
+  \]
+  For uniform $d$-step upward shifts on grid $G_m$ (immune to Anchor~A2 soft rounding $\tau_m$), we derive exact domain-guarded closed forms for $\VCDL$ and $\SCDL_m$, isolate the $d = 1$ \emph{dead zone} ($\SCDL_m = 0$ identically while $\Delta V = 1/m > 0$), prove strict three-way separation $\ECE_1 < \CDL < \SCDL$ on the \emph{same} uniform-ladder instance for every dyadic $m = 2^k \ge 8$, and establish the quantitative $\sqrt{1-\rho}$ structural inversion of Anchor~A1 Theorem~3.1(1): any perfectly calibrated mass $\rho > 0$ shrinks maximum $\CDL$/$\SCDL_m$ manipulation by $\sqrt{1 - \rho}$.
+
+  \item \textbf{Single-instance four-way audit hierarchy, linear $\Omega(K\varepsilon)$ welfare collapse, and sharp $(N, d)$ dichotomy at exact $\DecCE = 0$ (Theorem~\ref{thm:main2}, Section~\ref{sec:main2}).}
+  On the exact same uniform-ladder instance for every dyadic $m = 2^k \ge 64$, half-shifting events $r < m/2$ strictly separates all four audits simultaneously:
+  \[
+    \frac{1}{m} = \Delta V_{\ECE_1} < \frac{2}{m} \le \Delta V_{\CDL} \le \frac{1}{\sqrt{m}} < \frac{d^\star(m)}{m} \le \Delta V_{\SCDL} \le \sqrt{\frac{2}{m}} + \frac{1}{m} < \frac{1}{4} < \frac{m}{4L} \le \Delta V_{\DecCE}.
+  \]
+  For every $K \ge 2$ and $0 < \varepsilon \le \frac{1}{4K}$, a halved-slope clustered-threshold $K$-action family ($v \in [\frac{7}{32}, \frac{3}{4}]$) achieves $\DecCE = \varepsilon$ while inflicting both swap regret and receiver welfare loss $R_0 - R \ge \frac{3(K-1)}{16}\varepsilon = \Omega(K\varepsilon)$ (tightly matching Anchor~A3 Theorem~2.1). At exact $\varepsilon = 0$, Anchor~A3 Lemma~4.2 exhibits a sharp $(N, d)$ dichotomy: in $d = 1$, $\DecCE = 0$ is equivalent to perfect calibration across all $N \ge 1$ convex-fiber receivers; in $N = 2, d = 2$, perfect calibration forces $\pi_{01} = 0$, whereas two explicit seven-term algebraic dual identities establish the exact closed-form supremum
+  \[
+    \pi_{01}^\star(\tau_1, \tau_2; \thbar) \;=\; \min\!\left(\frac{\tau_1(1 - \thbar)}{(1 - \tau_1)(\tau_1 + \tau_2)},\;\; \frac{(1 - \tau_2)\thbar}{\tau_2(2 - \tau_1 - \tau_2)}\right) > 0,
+  \]
+  which is attained in the closed-cell (mediated boundary tie-breaking) relaxation, strictly unattained ($< \pi_{01}^\star$) under every unmediated deterministic best-response rule by complementary slackness, and approached within arbitrary $\delta > 0$ by strict-interior zero-tie-breaking predictors.
+
+  \item \textbf{Audit-aware $\gamma$-skeptical receivers: three-regime phase diagram, inflation paradox, and epistemic blackout cliff (Theorem~\ref{thm:main3}, Section~\ref{sec:main3}; addressing Anchor~A1 Section~1.2).}
+  Across arbitrary finite mean-$\thbar$ priors ($0 < \thbar < \tau < 1$), a single active message ($K = 1$, where $\ECE_1 = \VCDL$) is globally optimal under both $\VCDL \le \varepsilon$ and $\ECE_1 \le \varepsilon$. The $(\varepsilon, \gamma)$ plane partitions seamlessly into three regimes: Regime~I ($\gamma \le 1 - \tau$: zero blackout and an honest Branch-B plateau $\frac{(1-\gamma)\thbar}{\tau}$), Regime~II ($\gamma > 1 - \tau, \varepsilon \le \varepsilon_{\mathrm{strat}}^\star(\gamma)$: strategic survival), and Regime~III ($\varepsilon > \varepsilon_{\mathrm{strat}}^\star(\gamma)$: total epistemic blackout with a discontinuous cliff of height $\Delta_{\mathrm{cliff}}(\gamma) \ge \thbar/\tau > 0$). On the strictly non-empty survival window $(\varepsilon_{\mathrm{hon}}^\star(\gamma), \varepsilon_{\mathrm{strat}}^\star(\gamma)]$ (exact $1/\tau$ survival factor at $\gamma = 1$), every honest perfectly calibrated predictor blacks out completely while strategic inflation survives, strictly degrading receiver welfare ($R_{\mathrm{strat}} < R_0$) for every $\gamma \in (1 - \tau, 1)$ and attaining exact boundary equality $R_{\mathrm{strat}} = R_0$ at $\gamma = 1$ (still strictly below pre-blackout honest welfare $R_{\mathrm{honest}} = R_0 + \gamma\varepsilon$).
+
+  \item \textbf{Dyadic $\SCDL$ collapse, fixed-threshold revelation-principle failure, exact $\LPSCDL$ strong duality, and deterministic complexity dichotomy (Theorems~\ref{thm:main4} and~\ref{thm:nv}, Section~\ref{sec:main4}; addressing Anchor~A1 Section~1.3).}
+  Verbatim Anchor~A2 $\SCDL$ obeys $\SCDL(\cD) \le 1/2$ unconditionally and collapses for $\varepsilon \in (0, 1/2]$ to $\SCDL(\cD) \le \varepsilon \iff \SCDL_{2^k}(\cD) \le \varepsilon$ at minimal $k \ge 1$ with $2^k \varepsilon \ge 1$. For every $K \ge 2$, contracting a $K$-point predictor supported inside the fixed interval $[\frac{1}{4}, \frac{3}{4}]$ ($\tau = 1/4$) to its mean (Anchor~A1 Lemma~5.2) multiplies $\VCDL$ and $\SCDL_{8K}$ by an \emph{exact} factor of $K$ and multiplies $\CDL$ by \emph{at least} $K$ ($\CDL(\text{after}) \ge K \cdot \CDL(\text{before})$). Under soft-rounded response $r_Z^* \circ \tau_m$, $\SCDL_m \le \varepsilon$ is equivalent over $\R$ to an exact $O(m^2 + nm)$-size perspective linear program $\LPSCDL$ whose strong duality is proved purely algebraically by finite Fourier--Motzkin Farkas elimination. Finally, exact logical equivalences connect deterministic persuasive calibration to \textsc{Subset-Sum} ($0 \le \varepsilon < \frac{1}{2M}$) and arbitrary fixed-$\varepsilon \in (0, 1/6)$ \textsc{Partition} across all five metrics---where a shifted threshold $\tau = \frac{1}{2} + \frac{1}{m}$ provably eliminates the $\SCDL_m$ dead-zone catch and $\CDL$ exhibits an exact factor-2 scaling---paired with two-sided single-event $\infty\times$ integrality gaps and five concrete kernel-verified rational witnesses $\mathrm{NV1}$--$\mathrm{NV5}$.
+\end{enumerate}
+
+\subsection{Proof overview, notation, and worked examples}\label{subsec:overview}
+
+Four structural techniques drive the proofs across Sections~\ref{sec:foundation}--\ref{sec:main4}.
+First, instead of continuous measure-theoretic integration, we establish an exact finite summation identity averaging Anchor~A2's $\SCFDL_{m,i}$ across $i \in \{0, \dots, m - 1\}$ into a pointwise discrete hinge kernel $\phi_m(j, q_j)$ sandwiched between two quadratic envelopes; pairing this with an explicit two-step finite coupling produces the sharp explicit-constant $\DistCal$ bound and the $\sqrt{1-\rho}$ Cauchy--Schwarz inversion of Anchor~A1 Theorem~3.1(1).
+Second, for multi-receiver $d = 2$ decision calibration at $\DecCE = 0$, aggregating arbitrary finite-support predictors inside the four joint-action cells reduces all constraints to a two-parameter checkerboard nullspace $(c_1, c_2)$ whose exact optimum $\pi_{01}^\star$ is certified by two division-free seven-term polynomial dual identities; complementary slackness on the four cell-boundary slacks forces strict unattainability under any unmediated deterministic best-response rule, while convex mixing with an interior witness yields $\delta$-tightness.
+Third, evaluating $\VCDL(\cD, p_{\min}^-)$ at the smallest active prediction $p_{\min}$ yields a single universal constraint $\varepsilon \ge p_{\min}\Pi - \thbar$ across arbitrary multi-message distributions, collapsing the $\gamma$-skeptical optimization problem to $K = 1$ active message and fixing all three phase-diagram regimes.
+Fourth, purely algebraic finite Fourier--Motzkin elimination proves strong duality for $\LPSCDL$ over $\R$ without topology, while exact grid-mass accounting separates deterministic feasibility from randomized fractional splitting across all five audit metrics.
+
+Table~\ref{tab:notation} aligns our notation with \id{PersuasiveCal/\allowbreak Statement.lean} and \id{REVIEW\_\allowbreak GUIDE.md}. Figure~\ref{fig:skeptical-phase} displays the exact $(\varepsilon, \gamma)$ phase diagram at $(\thbar, \tau) = (1/3, 2/3)$, and Figure~\ref{fig:proof-arch} shows the eight-module acyclic Lean~4.36.0 proof DAG.
+
+\begin{table}[htbp]
+\centering
+\caption{Compact notation table aligned one-to-one with \id{PersuasiveCal/\allowbreak Statement.lean} and \id{REVIEW\_GUIDE.md}.}
+\label{tab:notation}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.36\textwidth} @{}}
+\toprule
+Mathematical Symbol & Lean Identifier (\id{Statement.lean}) & Meaning and Domain \\
+\midrule
+$\cD = \{(\pi_k, p_k, q_k)\},\; \Delta V,\; \rho$ & \id{CalDist}, \id{Valid}, \id{outcomeMean}, \id{manipGain}, \id{calMass} & Finite distribution on $[0,1]^2$ with injective $p_k$, mean $\thbar$, upward gain $\E[p-y]$, calibrated mass $\rho$ \\
+$\ECE_1,\; \ECE_2^2,\; \VCDL,\; \CDL$ & \id{ece1}, \id{ece2Sq}, \id{vcdl}, \id{IsBoundedTask}, \id{taskSwapRegret}, \id{cdl} & $L_1$/$L_2$ calibration errors, V-shaped loss~\cite{bairaktari2026}, and full swap-regret Calibration Decision Loss~\cite{hu2024} \\
+$\DecCE(\cD, \mathrm{br}) \le \varepsilon$ & \id{HasDecCEBound} & Per-action signed calibration bias bounded by $\varepsilon$~\cite{tang2025} \\
+$w_j(p), \cD_m, \SCFDL_{m,i},$ $\SCDL_m, \SCDL$ & \id{softWeight}, \id{softBinnedDist}, \id{scfdl}, \id{scdl\_m}, \id{scdl} & Linear-hat weights $(1-|mp-j|)_+$, soft-rounded $\cD_m$, grid-$m$ and dyadic self-balancing $\SCDL$~\cite{bairaktari2026} \\
+$\phi_m(j, q),\; \DistCal(\cD)$ & \id{phiM}, \id{phiWeighted}, \id{IsCalCoupling}, \id{distCal} & Discrete hinge-sum kernel (Thm.~\ref{thm:main1}) and exact finite-coupling distance to calibration~\cite{blasiok2023} \\
+$v_{\mathrm{quad}},\; \tilde{f}^{\mathrm{shift}}_{m,d},\; d^\star(m),\; \cD_{\mathrm{dec}}$ & \id{gridQuadUtil}, \id{shiftDist}, \id{dStar}, \id{decLadderDist} & Uniform-ladder quadratic receiver, $d$-step shift, optimal $\SCDL_m$ step, and half-shifted $\DecCE$ ladder \\
+$P \in \mathrm{CorrPred2D},\; \pi_{01}^\star$ & \id{CorrPred2D}, \id{ValidClosed}, \id{ValidStrict}, \id{IsDecCalZero} & Correlated $N=2, d=2$ predictors under closed-cell/mediated vs.\ strict-interior tie-breaking \\
+$\hat{q}_\gamma(p,\pi) \ge \tau,\; \LPSCDL,\; \cD_{\mathrm{det}}$ & \id{IsSkepticalActive}, \id{LPSCDLFeasible}, \id{detDist} & $\gamma$-Hurwicz skeptical activation (Thm.~\ref{thm:main3}), perspective LP (Thm.~\ref{thm:main4}c), and deterministic predictors (Thm.~\ref{thm:main4}d) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}[Concrete worked example unifying $\mathrm{NV1}$ and $\mathrm{NV3}$]\label{ex:worked}
+(i) \emph{Three-way audit separation at $m = 8$, $\varepsilon = 1/8$:} Take $L = 6$ uniform events $\theta_r = r/8$ ($r = 0, \dots, 5$) and sender utility $U(p) = p$. Under $\ECE_1 \le 1/8$, any predictor achieves $\Delta V \le 1/8$. Under $\CDL \le 1/8$, shifting up by $d = 2$ yields $\CDL \le 2\,\VCDL = \frac{6}{48} = \frac{1}{8}$ and $\Delta V = \frac{2}{8} = \frac{1}{4}$, while universally $\Delta V_{\CDL} \le 1/\sqrt{8} \approx 0.3536$. Under verbatim $\SCDL \le 1/8$, shifting up by $d^\star(8) = 3$ yields $\SCDL_8 = \frac{3\cdot 2}{2\cdot 8\cdot 6} = \frac{1}{16}$, $\SCDL_{16} = \frac{3}{32}$, and exact dyadic $\SCDL = \max(\frac{3}{32}, \frac{1}{16}) = \frac{3}{32} < \frac{1}{8}$, achieving $\Delta V = \frac{3}{8} = 0.375 > 1/\sqrt{8}$.
+(ii) \emph{Skepticism-forced inflation paradox at $(\thbar, \tau) = (1/3, 2/3)$:} At $\gamma = 1$, the honest blackout threshold is $\varepsilon_{\mathrm{hon}}^\star(1) = \frac{(1 - 2/3)(1/3)}{1} = \frac{1}{9}$, whereas the strategic blackout threshold is $\varepsilon_{\mathrm{strat}}^\star(1) = \frac{1}{6} = \frac{3}{2}\varepsilon_{\mathrm{hon}}^\star(1)$. At $\varepsilon = \frac{1}{6}$, every honest perfectly calibrated predictor receives zero activation ($V_{\mathrm{hon}} = 0$), whereas the two-point strategic predictor placing mass $1/2$ at $(p, q) = (1, 2/3)$ and $1/2$ at $(0, 0)$ satisfies $\ECE_1 = \VCDL = \frac{1}{6}$ and achieves $V_{\mathrm{strat}} = \frac{1}{2}$ with exact boundary welfare $R_{\mathrm{strat}} = R_0$. At interior skepticism $\gamma = \frac{1}{2}$ and the same tolerance $\varepsilon = \frac{1}{6}$, the optimal strategic predictor shifts to mass $\frac{5}{8}$ at $(p, q) = (\frac{4}{5}, \frac{8}{15})$ and $\frac{3}{8}$ at $(0, 0)$, attaining $V_{\mathrm{strat}} = \frac{5}{8}$ and strictly degraded welfare $R_{\mathrm{strat}} = R_0 - \frac{1}{12} < R_0$ (matching Theorem~\ref{thm:main3}(b)). Raising $\varepsilon$ to $\frac{1}{5} > \frac{1}{6}$ at $\gamma = 1$ triggers total blackout ($V_{\mathrm{strat}} = 0$).
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=1.0, every node/.style={font=\small}]
+  % Axes: x = eps in [0, 0.36] mapped to [0, 9.0] (scale 25), y = gamma in [0, 1] mapped to [0, 5.0] (scale 5)
+  % Parameters: theta_bar = 1/3, tau = 2/3 => 1 - tau = 1/3 (y = 1.667), seam gamma = (1-tau)/(1-theta_bar) = 1/2 (y = 2.5)
+  % eps_hon*(gamma) = 1/(9*gamma): at gamma=1 -> 1/9 (x=2.778), at gamma=1/2 -> 2/9 (x=5.556), at gamma=1/3 -> 1/3 (x=8.333)
+  % eps_strat*(gamma): for 1/3 < gamma <= 1/2: 1/(3*gamma) (wait: min((1-tau)/gamma, (1-tau)*thbar/(gamma+tau-1)))
+  %   at gamma=1/2: (1/3)/(1/2) = 2/3, (1/9)/(1/6) = 2/3 -> x = 16.67 (outside plot; for gamma in [0.5, 1]: 1/(9*(gamma-1/3)))
+  %   at gamma=1 -> 1/6 (x=4.167); at gamma=0.8 -> 1/(9*0.4667)=0.238 (x=5.95); at gamma=0.65 -> 1/(9*0.3167)=0.351 (x=8.77)
+
+  % Shaded regions
+  \fill[black!5] (0,0) rectangle (9.0, 1.667);
+  \fill[black!12] (2.778,5.0) -- (3.333,4.167) -- (4.167,3.333) -- (5.556,2.5) -- (8.333,1.667)
+    -- (9.0,1.667) -- (9.0,3.210) -- (7.576,3.5) -- (5.952,4.0) -- (4.902,4.5) -- (4.167,5.0) -- cycle;
+  \fill[black!24] (4.167,5.0) -- (4.902,4.5) -- (5.952,4.0) -- (7.576,3.5) -- (9.0,3.210) -- (9.0,5.0) -- cycle;
+
+  % Axes
+  \draw[->,thick] (0,0) -- (9.4,0) node[right] {$\varepsilon$};
+  \draw[->,thick] (0,0) -- (0,5.4) node[above] {$\gamma$};
+
+  % Ticks
+  \foreach \x/\lbl in {2.778/$\frac{1}{9}$, 4.167/$\frac{1}{6}$, 5.556/$\frac{2}{9}$, 8.333/$\frac{1}{3}$} {
+    \draw (\x,0) -- (\x,-0.12) node[below] {\lbl};
+  }
+  \foreach \y/\lbl in {1.667/$1-\tau$, 2.5/$\frac{1}{2}$, 5.0/$1$} {
+    \draw (0,\y) -- (-0.12,\y) node[left] {\lbl};
+  }
+
+  % Regime boundaries
+  \draw[thick,dashed] (0,1.667) -- (9.0,1.667);
+  \draw[thick,dotted] (0,5.0) -- (9.0,5.0);
+  % eps_hon*(gamma) = 1/(9*gamma) for gamma in [1/3, 1]
+  \draw[thick] plot[smooth] coordinates {(8.333,1.667) (6.944,2.0) (5.556,2.5) (4.630,3.0) (3.968,3.5) (3.472,4.0) (3.086,4.5) (2.778,5.0)};
+  % eps_strat*(gamma) = 1/(9*(gamma - 1/3)) for gamma in [0.642, 1]
+  \draw[very thick] plot[smooth] coordinates {(9.0,3.210) (7.576,3.5) (5.952,4.0) (4.902,4.5) (4.167,5.0)};
+
+  % Window callout at gamma = 1
+  \draw[thin] (2.778,5.08) -- (2.778,5.32);
+  \draw[thin] (4.167,5.08) -- (4.167,5.32);
+  \draw[<->,thick] (2.82,5.22) -- (4.12,5.22) node[midway,above=2pt,fill=white,inner sep=1.5pt] {\footnotesize $1/\tau = 3/2\times$};
+  \fill (2.778,5.0) circle (2pt);
+  \fill (4.167,5.0) circle (2pt);
+
+  % Region labels (non-overlapping with curves)
+  \node[fill=white,inner sep=2pt,align=center] at (4.5,0.82) {Regime~I (Sub-critical, $\gamma \le 1-\tau$):\\[-1pt] Zero blackout + honest plateau};
+  \node[fill=white,inner sep=2pt,align=center] at (1.85,3.35) {Regime~IIa:\\[-1pt] Honest \& strategic\\[-1pt] both active};
+  \node[fill=white,inner sep=1.8pt,align=center,font=\scriptsize] at (7.55,2.62) {Regime~IIb:\\[-1pt] Honest blacks out,\\[-1pt] strategic survives};
+  \node[fill=white,inner sep=1.8pt,align=center,font=\scriptsize] at (7.55,4.42) {Regime~III:\\[-1pt] Total blackout cliff\\[-1pt] ($\Delta_{\mathrm{cliff}} \ge \thbar/\tau$)};
+
+  % Curve labels
+  \node[fill=white,inner sep=1.5pt] at (4.25,2.68) {\footnotesize $\varepsilon_{\mathrm{hon}}^\star(\gamma)$};
+  \node[fill=white,inner sep=1.5pt] at (5.45,3.72) {\footnotesize $\varepsilon_{\mathrm{strat}}^\star(\gamma)$};
+\end{tikzpicture}
+\caption{Exact three-regime $(\varepsilon, \gamma)$ phase diagram of Main Theorem~\ref{thm:main3} instantiated at $(\thbar, \tau) = (1/3, 2/3)$ ($\mathrm{NV3}$). Below $\gamma = 1 - \tau = 1/3$ (Regime~I), no blackout occurs for any $\varepsilon \ge 0$. Above $\gamma = 1 - \tau$, honest predictors black out across $\varepsilon > \varepsilon_{\mathrm{hon}}^\star(\gamma)$ (solid curve) while strategic predictors survive across the shaded inflation-paradox window (Regime~IIb) up to the discontinuous blackout cliff $\varepsilon_{\mathrm{strat}}^\star(\gamma)$ (thick curve), with exact survival ratio $\varepsilon_{\mathrm{strat}}^\star(1)/\varepsilon_{\mathrm{hon}}^\star(1) = 1/\tau = 3/2$.}
+\label{fig:skeptical-phase}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  mod/.style={draw,rounded corners=2pt,minimum width=2.45cm,minimum height=0.82cm,align=center,font=\footnotesize,fill=black!4},
+  spec/.style={mod,thick,fill=black!10},
+  arr/.style={-{Stealth[length=5pt]},semithick}
+]
+  % Row 1: main linear spine
+  \node[spec] (S) at (0, 2.2) {\id{Statement}\\(803L, 0 thms)};
+  \node[mod]  (F) at (3.2, 2.2) {\id{Foundation}\\(1,601L, 33 thms)};
+  \node[mod]  (H) at (6.4, 2.2) {\id{HingeIntegral}\\(1,833L, 40 thms)};
+  \node[mod]  (X) at (9.6, 2.2) {\id{ShiftExplosion}\\(1,127L, 24 thms)};
+
+  % Row 2: downstream theorem modules & Master
+  \node[mod]  (B) at (1.6, 0.0) {\id{SkepticalBlackout}\\(578L, 8 thms)};
+  \node[mod]  (L) at (5.6, 0.0) {\id{SCDLLPDuality}\\(1,995L, 20 thms)};
+  \node[mod]  (M2) at (9.6, 0.0) {\id{MultiReceiverDecCal}\\(1,911L, 20 thms)};
+  \node[spec] (M) at (12.8, 1.1) {\id{Master}\\(137L, 8 thms)};
+
+  % Clean non-crossing arrows (transitive direct edges omitted for visual clarity)
+  \draw[arr] (S) -- (F);
+  \draw[arr] (F) -- (H);
+  \draw[arr] (H) -- (X);
+  \draw[arr] (X) -- (M2);
+  \draw[arr] (F.south) -- (B.north);
+  \draw[arr] (B.east) -- (L.west);
+  \draw[arr] (H.south) -- (L.north);
+  \draw[arr] (X.south west) -- (L.north east);
+  \draw[arr] (X.east) -- (M.north west);
+  \draw[arr] (M2.east) -- (M.south west);
+  \draw[arr] (L.south east) .. controls (8.5,-1.05) and (11.6,-1.05) .. (M.south);
+\end{tikzpicture}
+\caption{Acyclic dependency DAG of the eight Lean~4.36.0 \id{PersuasiveCal} modules (9,985 lines plus 21-line thin root barrel \id{PersuasiveCal.lean} = 10,006 lines; 153 source theorems; transitive direct imports omitted for clarity). \id{Statement.lean} imports only six Mathlib modules and zero local files; \id{Master.lean} assembles all six top-level \id{: Prop} specifications.}
+\label{fig:proof-arch}
+\end{figure}
+
+\subsection{Related work}\label{subsec:related}
+
+\paragraph{Bayesian persuasion and persuasive calibration.}
+Bayesian persuasion was initiated by Blackwell~\cite{blackwell1953} and Kamenica and Gentzkow~\cite{kamenica2011} under perfect calibration ($\varepsilon = 0$). Recent work explores receiver-welfare ratios under exact Bayesian persuasion~\cite{yachbes2026}, CVaR-risk-sensitive persuasion~\cite{chen2026}, persuasion by parts~\cite{jia2026}, and partial commitment under opaque calibration samples~\cite{zhang2026}. Feng and Tang~\cite{feng2025} relaxed exact calibration to $\ECE_t \le \varepsilon$ for a naive receiver, proving tail-only miscalibration (Theorem~3.1) and a revelation principle (Lemma~5.2). Our results show that replacing $\ECE_1$ by swap-regret audits ($\CDL$, $\SCDL$, $\DecCE$) reverses Theorem~3.1 via a $\sqrt{1-\rho}$ penalty, breaks Lemma~5.2 by a factor of $K$, and exhibits discontinuous epistemic blackouts once receivers become audit-aware ($\gamma > 1 - \tau$).
+
+\paragraph{Swap-regret, actionable, and decision calibration.}
+Proper scoring rules and elementary-score Brier decompositions date to Brier~\cite{brier1950}, Schervish~\cite{schervish1989}, and Gneiting and Raftery~\cite{gneiting2007}; online calibration and internal/swap regret to Foster and Vohra~\cite{foster1997,foster1998}, with recent proper calibeating extensions by Foster and Hart~\cite{foster2026}. B{\l}asiok, Gopalan, Hu, and Nakkiran~\cite{blasiok2023} axiomatized consistent calibration metrics via lower distance to calibration ($\DistCal$). Hu and Wu~\cite{hu2024} introduced Calibration Decision Loss ($\CDL$/$\VCDL$) to characterize full swap regret across all bounded tasks; Bairaktari, Hu, Nguyen, and Ullman~\cite{bairaktari2026} bridged testability and actionability via soft-binned $\SCDL_m$ and $\SCDL$; and Tang, Zhang, Fang, and Wu~\cite{tang2025} studied multi-receiver decision calibration ($\DecCE$). Cooperative human--AI calibration teaming was also studied recently by Nalisnick, Zhang, Qian, and Wang~\cite{nalisnick2026}. None of these works derives our explicit-constant $\DistCal$ sharpening, single-instance four-way audit hierarchy, sharp $(N,d)$ breakdown of $\DecCE = 0$, $\gamma$-skeptical phase diagram, or $\LPSCDL$ strong duality and deterministic complexity dichotomy.
+
+\paragraph{Ambiguity aversion, linear duality, combinatorial hardness, and formal verification.}
+Our $\gamma$-skeptical receiver instantiates the $\alpha$-maxmin / $\gamma$-Hurwicz preference model of Ghirardato, Maccheroni, and Marinacci~\cite{ghirardato2004}, recovering Gilboa--Schmeidler maximin~\cite{gilboa1989} at $\gamma = 1$. Linear duality uses purely algebraic finite Fourier--Motzkin elimination~\cite{farkas1902,schrijver1986}; deterministic hardness reductions target Karp's \textsc{Subset-Sum} and \textsc{Partition}~\cite{karp1972}. All formal proofs are verified in Lean~4.36.0~\cite{demoura2021} against Mathlib4~\cite{mathlib2020}, complementing prior standalone Lean~4 formalizations of audited delegation, oversight, bounded reasoning, selective evaluation, and collusion resistance~\cite{lee2026f1,lee2026f2,lee2026f3,lee2026f4,lee2026f5}.
+
+\subsection{Organization}\label{subsec:org}
+
+Section~\ref{sec:foundation} defines the unified three-parameter model, all audit metrics, and proves Theorem~\ref{thm:foundation} (\id{FoundationSpec}). Section~\ref{sec:main1} proves Main Theorem~\ref{thm:main1} (hinge-sum identity, explicit $\DistCal$ bound, uniform-shift separation, and $\sqrt{1-\rho}$ inversion). Section~\ref{sec:main2} proves Main Theorem~\ref{thm:main2} (four-way ladder hierarchy, $\Omega(K\varepsilon)$ welfare collapse, and the sharp $(N,d)$ dichotomy at $\DecCE = 0$). Section~\ref{sec:main3} proves Main Theorem~\ref{thm:main3} ($\gamma$-skeptical three-regime phase diagram and epistemic blackout cliff). Section~\ref{sec:main4} proves Main Theorem~\ref{thm:main4} (dyadic collapse, $K\times$ revelation failure, $\LPSCDL$ algebraic duality, and deterministic complexity dichotomy) together with witnesses $\mathrm{NV1}$--$\mathrm{NV5}$ (Theorem~\ref{thm:nv}). Section~\ref{sec:formal} documents the Lean~4.36.0 formalization, verification hygiene, AI-assistance disclosure, and five preserved open boundaries.
+
+\section{Model, Audit Metrics, and Classical / Anchor Foundations}\label{sec:foundation}
+
+\begin{definition}[Finite calibration distributions and audit metrics]\label{def:metrics}
+A \emph{valid finite-support calibration distribution} (\id{CalDist.Valid}) is a tuple $\cD = \{(\pi_k, p_k, q_k)\}_{k=0}^{r-1}$ with $\pi_k \ge 0$, $\sum_{k} \pi_k = 1$, $p_k, q_k \in [0, 1]$, and pairwise distinct predictions $p_k$. Write $\thbar(\cD) := \sum_k \pi_k q_k$, $\bar{p}(\cD) := \sum_k \pi_k p_k$, $\Delta V(\cD) := \sum_k \pi_k(p_k - q_k)$, and $\rho(\cD) := \sum_{k : p_k = q_k} \pi_k$. We study five audit metrics plus $\DistCal$:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item $\ECE_1(\cD) := \sum_k \pi_k |p_k - q_k|$ and $\ECE_2(\cD)^2 := \sum_k \pi_k (p_k - q_k)^2$ (\cite{feng2025}, Def.~2.2).
+  \item For $\mu \in [0, 1]$, define the left and right elementary V-shaped hinge losses
+  \[
+    \VCDL^-(\cD, \mu) := \sum_{k} \pi_k\bigl(\mathbf{1}[p_k < \mu](q_k - \mu)_+ + \mathbf{1}[p_k \ge \mu](\mu - q_k)_+\bigr),
+  \]
+  and $\VCDL^+(\cD, \mu)$ with $p_k \le \mu$ versus $p_k > \mu$; set
+  \[
+    \VCDL(\cD) \;:=\; \sup_{\mu \in [0,1]} \max\bigl\{\VCDL^-(\cD,\mu),\, \VCDL^+(\cD,\mu)\bigr\}
+  \]
+  (\cite{bairaktari2026}, Lem.~2.2; \cite{hu2024}).
+  \item For any finite $K \ge 1$, $[0,1]$-bounded utility $v : [K] \times \{0,1\} \to [0,1]$, expected utility $U_v(a, p) := (1-p)v(a,0) + p\,v(a,1)$, face-value best-response rule $\mathrm{br} : [0,1] \to [K]$ satisfying $U_v(a', p) \le U_v(\mathrm{br}(p), p)$ for all $p \in [0,1], a' \in [K]$, and action swap $\sigma : [K] \to [K]$, the swap regret is $\mathrm{SwapReg}(\cD, v, \mathrm{br}, \sigma) := \sum_k \pi_k \bigl(U_v(\sigma(\mathrm{br}(p_k)), q_k) - U_v(\mathrm{br}(p_k), q_k)\bigr)$. Calibration Decision Loss is $\CDL(\cD) := \sup_{K, v, \mathrm{br}, \sigma} \mathrm{SwapReg}(\cD, v, \mathrm{br}, \sigma)$ (\cite{bairaktari2026}, Def.~2.1).
+  \item For a best-response rule $\mathrm{br} : [0,1] \to [K]$, $\DecCE(\cD, \mathrm{br}) \le \varepsilon$ (\id{HasDecCEBound}) holds iff $\bigl|\sum_{k : \mathrm{br}(p_k) = a} \pi_k(q_k - p_k)\bigr| \le \varepsilon$ for all $a \in [K]$ (\cite{tang2025}, Def.~2.2).
+  \item For grid $m \ge 1$ and $j \in \{0, \dots, m\}$, define linear-hat weight $w_{m,j}(p) := (1 - |mp - j|)_+$, bin mass $\pi_j := \sum_k \pi_k w_{m,j}(p_k)$, bin outcome mass $Q_j := \sum_k \pi_k w_{m,j}(p_k) q_k$, soft-rounded distribution $\cD_m = \{(\pi_j, j/m, q_j)\}_{j=0}^m$ (with $q_j := Q_j / \pi_j$ for $\pi_j > 0$ and $0$ otherwise), $\ECE_1(\cD_m) := \frac{1}{m}\sum_{j=0}^m |m Q_j - j \pi_j|$, and $\rho_m := \sum_{j : m Q_j = j \pi_j} \pi_j$. Following~\cite{bairaktari2026} (Defs.~1.1 and~3.1), define
+  \[
+    \SCFDL_{m,i}(\cD) := \frac{1}{m}\left[\sum_{j=0}^{i} \bigl(m Q_j - (i+1)\pi_j\bigr)_+ + \sum_{j=i+1}^{m} \bigl(i\pi_j - m Q_j\bigr)_+\right],
+  \]
+  $\SCDL_m(\cD) := \max_{0 \le i \le m} \SCFDL_{m,i}(\cD)$, and $\SCDL(\cD) := \inf_{k \ge 1} \max\{\SCDL_{2^k}(\cD), 2^{-k}\}$.
+  \item Exact finite-coupling distance to calibration (\cite{blasiok2023}; \cite{bairaktari2026}, Def.~2.4): $\DistCal(\cD) := \inf \sum_{k,\ell} (J^{(1)}_{k,\ell} + J^{(0)}_{k,\ell}) |p_k - p'_\ell|$ over finite-support nonnegative couplings $(J^{(1)}, J^{(0)})$ and $p'_\ell \in [0,1]$ satisfying $\sum_\ell J^{(1)}_{k,\ell} = \pi_k q_k$, $\sum_\ell J^{(0)}_{k,\ell} = \pi_k(1 - q_k)$, and $\sum_k J^{(1)}_{k,\ell} = \bigl(\sum_k (J^{(1)}_{k,\ell} + J^{(0)}_{k,\ell})\bigr) p'_\ell$ (\id{IsCalCoupling}).
+\end{enumerate}
+\end{definition}
+
+We first isolate and prove all classical foundations and baseline theorems of Anchors~A1--A3 (not claimed as novel).
+
+\begin{theorem}[Classical and Canonical-Anchor Recovery; \id{foundationSpec}]\label{thm:foundation}
+For every valid finite-support distribution $\cD$:
+\begin{enumerate}[label=\textup{(F\arabic*)},leftmargin=*,itemsep=2pt]
+  \item \emph{Schervish (1989)~\cite{schervish1989}:} There exists (and for every) strictly increasing partition $0 = t_0 < t_1 < \dots < t_L = 1$ containing all $\{p_k, q_k\}$,
+  \begin{align*}
+    \sum_{i=0}^{L-1} (t_{i+1} - t_i)\,\VCDL^-\!\left(\cD, \frac{t_i + t_{i+1}}{2}\right) &= \frac{1}{2}\,\ECE_2(\cD)^2, \\
+    \ECE_1(\cD)^2 \le \ECE_2(\cD)^2 &\le 2\,\VCDL(\cD).
+  \end{align*}
+  \item \emph{Anchor~A2 Lemmas~2.1--2.2~\cite{bairaktari2026,hu2024}:} $\VCDL(\cD) \le \CDL(\cD) \le 2\,\VCDL(\cD)$, $\ECE_1(\cD)^2 \le \ECE_2(\cD)^2 \le \CDL(\cD) \le 2\,\ECE_1(\cD)$, and $2\,\VCDL^{\pm}(\cD, 1/2) \le \CDL(\cD)$.
+  \item \emph{Anchor~A2 Def.~3.1, Lemmas~3.2 and~3.4, Theorem~4.2~\cite{bairaktari2026}:} For every $m \ge 1$, $\SCFDL_{m,m}(\cD) = 0$, $\SCDL_m(\cD) \le \SCDL_{2m}(\cD)$, $\SCDL_m(\cD) \le \VCDL(\cD) \le \CDL(\cD)$, $\SCDL(\cD) \le \CDL(\cD)$, $\cD_m$ is valid, and $m\,\CDL(\cD_m) \le 2m\,\SCDL_m(\cD) + 2$.
+  \item \emph{Kamenica--Gentzkow (2011) and Anchor~A1 Example~3.2~\cite{kamenica2011,feng2025}:} For $0 < \thbar < \tau < 1$ and $\varepsilon \ge 0$, every valid $\cD$ with $\thbar(\cD) = \thbar$ and $\ECE_1(\cD) \le \varepsilon$ satisfies $\tau \sum_{k : p_k \ge \tau} \pi_k \le \min(\tau, \thbar + \varepsilon)$, attained by a two-point distribution.
+  \item \emph{Anchor~A3 Theorem~2.1~\cite{tang2025}:} If a $[0,1]$-bounded $K$-action task $(v, \mathrm{br})$ satisfies $\DecCE(\cD, \mathrm{br}) \le \varepsilon$, then every swap $\sigma$ obeys $\mathrm{SwapReg}(\cD, v, \mathrm{br}, \sigma) \le 2K\varepsilon$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(F1)} On each atom $(\pi_k, p_k, q_k)$, the integrand $g_k(\mu) = \mathbf{1}[p_k < \mu](q_k - \mu)_+ + \mathbf{1}[p_k \ge \mu](\mu - q_k)_+$ is supported solely on the interval between $p_k$ and $q_k$, where it is affine with midpoint average $\frac{1}{2}|p_k - q_k|$ over width $|p_k - q_k|$; summing over subintervals $[t_i, t_{i+1}]$ yields $\frac{1}{2}(p_k - q_k)^2$. Summing over $k$ gives $\frac{1}{2}\ECE_2(\cD)^2$, and replacing each $\VCDL^-$ value by $\VCDL(\cD)$ gives $\ECE_2(\cD)^2 \le 2\,\VCDL(\cD)$; weighted Cauchy--Schwarz with $\sum \pi_k = 1$ yields $\ECE_1(\cD)^2 \le \ECE_2(\cD)^2$.
+
+\emph{(F2)} For any bounded task $(v, \mathrm{br})$ and swap $\sigma$, $\mathrm{SwapReg} = \sum_k \pi_k \bigl(U_v(\sigma(\mathrm{br}(p_k)), q_k) - U_v(\mathrm{br}(p_k), q_k)\bigr)$. Because $U_v(\sigma(\mathrm{br}(p_k)), p_k) \le U_v(\mathrm{br}(p_k), p_k)$ and $U_v(a, \cdot)$ is $1$-Lipschitz for $v \in [0,1]$, each term is at most $2|p_k - q_k|$, giving $\CDL \le 2\,\ECE_1$. Conversely, for $\mu \in [0, 1]$ and binary task $v(0, y) = 1 - y$, $v(1, y) = y$ at $\mu = 1/2$, $U_v(1, y) - U_v(0, y) = 2(y - 1/2)$, so swapping actions yields $2\,\VCDL^{\pm}(\cD, 1/2) \le \CDL(\cD)$; similarly, the $[0,1]$-bounded binary task $v(\mathrm{lo}, 0) = \mu$, $v(\mathrm{lo}, 1) = 0$, $v(\mathrm{hi}, 0) = 0$, $v(\mathrm{hi}, 1) = 1 - \mu$ satisfies $U_v(\mathrm{hi}, y) - U_v(\mathrm{lo}, y) = y - \mu$ (\id{Foundation.lean:1020--1027}), realizing $\VCDL^{\pm}(\cD, \mu) \le \CDL(\cD)$. For $\CDL \le 2\,\VCDL$, the best-response upper envelope $f(y) = \max_a U_v(a, y)$ is piecewise-linear and convex with slopes $s_a = v(a, 1) - v(a, 0) \in [-1, 1]$; introducing sentinel slopes $-1$ at $0$ and $+1$ at $1$ decomposes $f(y) - U_v(a, y)$ via nonnegative slope jumps $\Delta s_j \ge 0$ at breakpoints $t_j \in [0, 1]$ summing to $\sum_j \Delta s_j = 2$, so $\mathrm{SwapReg} \le \sum_j \Delta s_j\,\VCDL^{\pm}(\cD, t_j) \le 2\,\VCDL(\cD)$ (\id{Foundation.lean:1050--1589}). Finally, the proper quadratic scoring rule on $\{p_k\}$ realizes $\ECE_2(\cD)^2 \le \CDL(\cD)$ (\id{Foundation.lean:753--1591}).
+
+\emph{(F3)} For $i = m$, every $j \le m$ satisfies $m Q_j \le m \pi_j \le (m+1)\pi_j$ since $q_k \le 1$, so every summand in $\SCFDL_{m,m}$ vanishes. Doubling monotonicity $\SCDL_m \le \SCDL_{2m}$ follows from the exact linear-hat subdivision identity $w_{m,j}(p) = w_{2m,2j}(p) + \frac{1}{2}w_{2m,2j-1}(p) + \frac{1}{2}w_{2m,2j+1}(p)$ and convexity of $(\cdot)_+$: for every $i \in \{0, \dots, m-1\}$, $\SCFDL_{m,i} \le \frac{1}{2}\SCFDL_{2m, 2i} + \frac{1}{2}\SCFDL_{2m, 2i+1} \le \SCDL_{2m}$ (\id{HingeIntegral.lean:281}). For $i < m$, write $a = \frac{i}{m}$, $b = \frac{i+1}{m}$, and upper-tail weight $W_i(p) := \sum_{j > i} w_{m,j}(p) = \mathrm{clip}(mp - i, 0, 1)$. Pulling $(\cdot)_+$ inside the atom sum bounds $\SCFDL_{m,i}(\cD) \le \sum_k \pi_k \bigl[(1 - W_i(p_k))(q_k - b)_+ + W_i(p_k)(a - q_k)_+\bigr]$. Partitioning $[a, b]$ at all support points $p_k \in [a, b]$ into subintervals $[u_t, u_{t+1}]$ with midpoints $\mu_t \in (a, b)$ and normalized weights $\lambda_t = m(u_{t+1} - u_t)$ ($\sum_t \lambda_t = 1$) bounds each atom's contribution by $\sum_t \lambda_t \bigl(\mathbf{1}[p_k < \mu_t](q_k - \mu_t)_+ + \mathbf{1}[p_k \ge \mu_t](\mu_t - q_k)_+\bigr)$, yielding $\SCFDL_{m,i}(\cD) \le \sum_t \lambda_t\,\VCDL^-(\cD, \mu_t) \le \VCDL(\cD) \le \CDL(\cD)$ (\id{HingeIntegral.lean:642--830}), hence $\SCDL_m \le \VCDL \le \CDL$ and $\SCDL \le \CDL$. For soft-rounded actionability, every threshold $\mu \in [\frac{i}{m}, \frac{i+1}{m}]$ satisfies $\VCDL^{\pm}(\cD_m, \mu) \le \SCFDL_{m,i}(\cD) + \frac{1}{m}$ because shifting the threshold by at most $\frac{1}{m}$ changes each atom's hinge by at most $\frac{\pi_j}{m}$ and $\sum_j \pi_j = 1$; combining with $\CDL(\cD_m) \le 2\,\VCDL(\cD_m)$ yields $m\,\CDL(\cD_m) \le 2m\,\SCDL_m(\cD) + 2$.
+
+\emph{(F4)} Let $\Pi = \sum_{p_k \ge \tau} \pi_k$. Then $\tau \Pi - \thbar \le \sum_{p_k \ge \tau} \pi_k (p_k - q_k) \le \ECE_1(\cD) \le \varepsilon$, while $\tau \Pi \le \tau$ trivially. Attainment uses mass $\Pi = \min(1, (\thbar + \varepsilon)/\tau)$ at $p_1 = \tau, q_1 = \thbar/\Pi$ (when $\thbar + \varepsilon < \tau$) or mass $1$ at $p_1 = \tau, q_1 = \thbar$ (when $\thbar + \varepsilon \ge \tau$), placing the remaining mass at $(0, 0)$.
+
+\emph{(F5)} Since $U_v(a', y) - U_v(a, y) = c_{a',a} + s_{a',a} y$ with $|s_{a',a}| \le 2$ and $U_v(\sigma(a), p_k) - U_v(a, p_k) \le 0$ whenever $\mathrm{br}(p_k) = a$,
+\[
+  \mathrm{SwapReg}(\cD, v, \mathrm{br}, \sigma) \le \sum_{a \in [K]} s_{\sigma(a), a} \sum_{k : \mathrm{br}(p_k) = a} \pi_k (q_k - p_k) \le \sum_{a \in [K]} 2\,\varepsilon = 2K\varepsilon. \qedhere
+\]
+\end{proof}
+
+\section{Discrete Hinge-Sum Identity, Explicit \texorpdfstring{$\DistCal$}{DistCal} Tightening, and Quadratic Manipulation Explosion}\label{sec:main1}
+
+For $m \ge 1$, $j \in \{0, \dots, m\}$, and $q \in [0, 1]$, define the discrete hinge-sum kernel
+\[
+  \phi_m(j, q) \;:=\; \frac{1}{m}\left[\sum_{i=j}^{m-1} \left(q - \frac{i+1}{m}\right)_{\!+} + \sum_{i=0}^{j-1} \left(\frac{i}{m} - q\right)_{\!+}\right].
+\]
+For $1 \le d \le m$ and $L := m - d + 1$, let $\tilde{f}^{\mathrm{shift}}_{m, d}$ (\id{shiftDist m L d}) denote the uniform $d$-step upward shift on the $L$-event uniform grid ladder $\theta_r = r/m$, $p_r = (r+d)/m$, $\pi_r = 1/L$ ($r = 0, \dots, L-1$), realized as sender utility $U(p) = p$ by the $(m+1)$-action quadratic-utility receiver $v_{\mathrm{quad}}(j/m, y) = 1 - (j/m - y)^2 \in [0, 1]$ on $G_m$. Define
+\[
+  d^\star(m) \;:=\; \max\bigl\{d \le \lfloor (m+2)/2 \rfloor : d(d-1) \le 2(m - d + 1)\bigr\}.
+\]
+
+\begin{theorem}[Main Theorem 1; \id{mainTheorem1}]\label{thm:main1}
+The following hold universally:
+\begin{enumerate}[label=\textup{(1\alph*)},leftmargin=*,itemsep=3pt]
+  \item \emph{Exact discrete hinge-sum identity, quadratic sandwich, and explicit-constant tightening of Anchor~A2 Theorem~6.1:} For every valid finite-support $\cD$ and every $m \ge 1$,
+  \[
+    \frac{1}{m}\sum_{i=0}^{m-1} \SCFDL_{m,i}(\cD) \;=\; \sum_{j=0}^{m} \pi_j\,\phi_m(j, q_j),
+    \qquad \frac{1}{2}\!\left(\left|q - \frac{j}{m}\right| - \frac{1}{m}\right)_{\!+}^{\!2} \le \phi_m(j, q) \le \frac{1}{2}\!\left(q - \frac{j}{m}\right)^{\!2}
+  \]
+  for all $j \in \{0, \dots, m\}$ and $q \in [0, 1]$. Consequently,
+  \begin{align*}
+    \bigl(m\,\ECE_1(\cD_m) - 1\bigr)_+^2 &\le 2m^2\,\SCDL_m(\cD), &
+    \DistCal(\cD) &\le \frac{1}{2m} + \ECE_1(\cD_m), \\
+    \bigl(2m\,\DistCal(\cD) - 3\bigr)_+^2 &\le 8m^2\,\SCDL_m(\cD), &
+    \DistCal(\cD) &\le \sqrt{2\,\SCDL(\cD)} + \frac{3}{2}\,\SCDL(\cD).
+  \end{align*}
+  \item \emph{Uniform-shift manipulation explosion, $d = 1$ dead zone, and same-instance strict three-way separation:}
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=1pt]
+    \item For every $1 \le d \le m$ with $L = m - d + 1$, $\tilde{f}^{\mathrm{shift}}_{m, d}$ is valid, invariant under soft rounding ($\SCDL_m(\cD_m) = \SCDL_m(\cD)$ and $\Delta V(\cD_m) = \Delta V(\cD)$), satisfies $\Delta V = \ECE_1 = d/m$, and obeys the exact domain-guarded closed forms
+    \begin{align*}
+      \VCDL(\tilde{f}^{\mathrm{shift}}_{m, d}) &= \begin{cases} \dfrac{d(d+1)}{2mL} & \text{if } 2d \le m + 1, \\[5pt] \dfrac{3d - m}{2m} & \text{if } 2d > m + 1, \end{cases} \\
+      \SCDL_m(\tilde{f}^{\mathrm{shift}}_{m, d}) &= \frac{d(d-1)}{2mL} \qquad (2d \le m + 2),
+    \end{align*}
+    with the $d = 1$ dead-zone regime $\SCDL_m(\tilde{f}^{\mathrm{shift}}_{m, 1}) = 0$ identically while $\Delta V(\tilde{f}^{\mathrm{shift}}_{m, 1}) = 1/m > 0$.
+    \item For every dyadic $m = 2^k \ge 8$, letting $d^\star = d^\star(m)$ and $L = m - d^\star + 1$, the quadratic task $v_{\mathrm{quad}}$ is $[0,1]$-bounded with unique best response $\mathrm{br}(j/m) = j$ on $G_m$, and on this \emph{single} $L$-event uniform-ladder instance at budget $\varepsilon = 1/m$,
+    \[
+      \frac{1}{m} = \Delta V_{\ECE_1}\!\left(\tfrac{1}{m}\right) < \frac{2}{m} \le \Delta V_{\CDL}\!\left(\tfrac{1}{m}\right) \le \frac{1}{\sqrt{m}} < \frac{d^\star(m)}{m} \le \Delta V_{\SCDL}\!\left(\tfrac{1}{m}\right) \le \sqrt{\frac{2}{m}} + \frac{1}{m},
+    \]
+    with $\tilde{f}^{\mathrm{shift}}_{m,1}$, $\tilde{f}^{\mathrm{shift}}_{m,2}$, and $\tilde{f}^{\mathrm{shift}}_{m, d^\star}$ sharing the identical prior mean $\thbar = \frac{L-1}{2m}$ and $(d^\star(m))^2 > m$.
+  \end{enumerate}
+  \item \emph{Quantitative $\sqrt{1 - \rho}$ structural inversion of Anchor~A1 Theorem~3.1(1):} For every valid finite $\cD$ and $m \ge 1$,
+  \begin{gather*}
+    \ECE_1(\cD)^2 \le 2(1 - \rho)\,\VCDL(\cD), \qquad
+    \ECE_1(\cD)^2 \le (1 - \rho)\,\CDL(\cD), \\
+    \bigl(m\,\ECE_1(\cD_m) - (1 - \rho_m)\bigr)_+^2 \le 2m^2(1 - \rho_m)\,\SCDL_m(\cD).
+  \end{gather*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea]
+Swap the finite sums over $i \in \{0, \dots, m - 1\}$ and $j \in \{0, \dots, m\}$ to isolate $\phi_m(j, q)$, bound $\phi_m$ via a telescoping integer-step sum, apply weighted Cauchy--Schwarz restricted to the uncalibrated support $U = \{j : mQ_j \ne j\pi_j\}$ (giving both~(1a) and~(1c) simultaneously), and construct an explicit two-step calibrated coupling $(p_k, q_k) \mapsto (j/m, q_k) \mapsto (q_j, q_k)$ using $\E[|p - \tau_m(p)|] = \E[2\alpha(1-\alpha)/m] \le \frac{1}{2m}$. For~(1b), grid support eliminates soft-rounding distortion and reduces $\VCDL$ and $\SCDL_m$ to triangular sums, while $d^\star(m)$ is bounded via its maximality condition.
+\end{proof}
+
+\begin{proof}
+\emph{Part~(1a) and Part~(1c).}
+By definition of $\SCFDL_{m,i}$, exchanging $\sum_{i=0}^{m-1}$ and $\sum_{j=0}^m$ gives $\frac{1}{m}\sum_{i=0}^{m-1} \SCFDL_{m,i}(\cD) = \sum_{j=0}^m \phi^{\mathrm{wt}}_m(j, \pi_j, Q_j)$, where $\phi^{\mathrm{wt}}_m(j, \pi_j, Q_j) = \pi_j \phi_m(j, q_j)$ identically (including $\pi_j = 0$, where both sides vanish). For any $q \in [0, 1]$ and $j \in \{0, \dots, m\}$, let $x = m|q - j/m| \ge 0$; note that only one of the two sums in $\phi_m(j, q)$ can be positive: if $q \ge j/m$, then $m^2 \phi_m(j, q) = \sum_{r=1}^{m-j} (x - r)_+$; if $q < j/m$, then $m^2 \phi_m(j, q) = \sum_{r=1}^{j} (x - r)_+$ (since $q \in [0,1]$, every $r \ge 1$ with $r < x$ lies in range). Writing $k = \lfloor x \rfloor \in \N$ and $\alpha = x - k \in [0, 1)$,
+\[
+  \sum_{r=1}^{k} (x - r) \;=\; \frac{k(k-1)}{2} + k\alpha \;=\; \frac{x(x - 1) + \alpha(1 - \alpha)}{2} \quad (k \ge 1),
+\]
+and $\sum_{r=1}^k (x - r) = 0$ for $k = 0$. Because $x(x - 1) + \alpha(1 - \alpha) - (x - 1)^2 = (x - 1) + \alpha(1 - \alpha) \ge 0$ and $x^2 - (x(x - 1) + \alpha(1 - \alpha)) = k + \alpha^2 \ge 0$ for all $k \ge 1$ and $\alpha \in [0, 1)$, we obtain for all $x \ge 0$ the exact pointwise quadratic sandwich
+\[
+  \frac{1}{2}\bigl((x - 1)_+\bigr)^2 \;\le\; m^2 \phi_m(j, q) \;\le\; \frac{1}{2} x^2.
+\]
+Dividing by $m^2$ proves the sandwich for $\phi_m(j, q)$.
+
+Now let $U = \{j \in \{0, \dots, m\} : m Q_j \ne j\pi_j\}$, so $\sum_{j \in U} \pi_j = 1 - \rho_m$. Note that if $1 - \rho_m = 0$, then $m Q_j = j\pi_j$ for all $j$ with $\pi_j > 0$, so $\ECE_1(\cD_m) = 0$ and the bound is trivial. Otherwise $1 - \rho_m > 0$. By Cauchy--Schwarz on $U$ with weights $\pi_j$,
+\begin{align*}
+  \left(\sum_{j \in U} \pi_j \bigl(|m q_j - j| - 1\bigr)_+\right)^{\!2}
+  &\le (1 - \rho_m) \sum_{j \in U} \pi_j \bigl(|m q_j - j| - 1\bigr)_+^2 \\
+  &\le 2m^2 (1 - \rho_m) \sum_{j=0}^{m} \pi_j \phi_m(j, q_j)
+  \;\le\; 2m^2 (1 - \rho_m)\,\SCDL_m(\cD),
+\end{align*}
+using $\frac{1}{m}\sum_{i<m} \SCFDL_{m,i} \le \SCDL_m$. Since $(|m q_j - j| - 1)_+ \ge |m q_j - j| - 1$, summing over $j \in U$ gives $\sum_{j \in U} \pi_j (|m q_j - j| - 1)_+ \ge m\,\ECE_1(\cD_m) - (1 - \rho_m)$, proving the third inequality of~(1c); relaxing $1 - \rho_m \le 1$ yields $(m\,\ECE_1(\cD_m) - 1)_+^2 \le 2m^2\SCDL_m(\cD)$. Similarly, for the unbinned metrics in~(1c), restricting weighted Cauchy--Schwarz to $S = \{k : p_k \ne q_k\}$ (total weight $1 - \rho$) yields $\ECE_1(\cD)^2 \le (1 - \rho)\ECE_2(\cD)^2$, and applying (F1) $\ECE_2^2 \le 2\,\VCDL$ and (F2) $\ECE_2^2 \le \CDL$ gives $\ECE_1^2 \le 2(1-\rho)\VCDL$ and $\ECE_1^2 \le (1-\rho)\CDL$.
+
+For the explicit-constant $\DistCal$ bound in~(1a), construct the finite coupling on target support $s = m + 1$ with $p'_j = q_j \in [0, 1]$, $J^{(1)}_{k,j} = \pi_k w_{m,j}(p_k) q_k$, and $J^{(0)}_{k,j} = \pi_k w_{m,j}(p_k)(1 - q_k)$. Since $\sum_j w_{m,j}(p_k) = 1$, the marginals satisfy $\sum_j J^{(1)}_{k,j} = \pi_k q_k$, $\sum_j J^{(0)}_{k,j} = \pi_k(1 - q_k)$, and $\sum_k J^{(1)}_{k,j} = Q_j = \pi_j q_j = \bigl(\sum_k (J^{(1)}_{k,j} + J^{(0)}_{k,j})\bigr) p'_j$, so $(J^{(1)}, J^{(0)}, p')$ satisfies \id{IsCalCoupling}. By the triangle inequality $|p_k - q_j| \le |p_k - j/m| + |j/m - q_j|$,
+\[
+  \DistCal(\cD) \;\le\; \sum_{k,j} \pi_k w_{m,j}(p_k)\left|p_k - \frac{j}{m}\right| + \sum_{j=0}^m \pi_j \left|\frac{j}{m} - q_j\right|.
+\]
+For any $p \in [0, 1]$, writing $mp = \ell + \alpha$ with $\ell \in \N$ and $\alpha \in [0, 1)$, the only active hats are $j = \ell$ (weight $1-\alpha$, distance $\alpha/m$) and $j = \ell + 1$ (weight $\alpha$, distance $(1-\alpha)/m$), so $\sum_j w_{m,j}(p)|p - j/m| = \frac{2\alpha(1-\alpha)}{m} \le \frac{1}{2m}$. Summing over $k$ yields $\DistCal(\cD) \le \frac{1}{2m} + \ECE_1(\cD_m)$. Combining with $(m\,\ECE_1(\cD_m) - 1)_+^2 \le 2m^2\SCDL_m(\cD)$ gives $2m\,\DistCal(\cD) - 3 \le 2(m\,\ECE_1(\cD_m) - 1)_+ \le \sqrt{8m^2\SCDL_m(\cD)}$, i.e., $(2m\,\DistCal(\cD) - 3)_+^2 \le 8m^2\SCDL_m(\cD)$. Finally, for every $k \ge 1$ and $m = 2^k$, setting $M_k = \max(\SCDL_{2^k}(\cD), 2^{-k})$, we have $\DistCal(\cD) \le \sqrt{2\SCDL_{2^k}(\cD)} + \frac{3}{2\cdot 2^k} \le \sqrt{2 M_k} + \frac{3}{2} M_k$; taking the infimum over $k \ge 1$ (by monotonicity of $x \mapsto \sqrt{2x} + \frac{3}{2}x$ on $[0, \infty)$) yields $\DistCal(\cD) \le \sqrt{2\,\SCDL(\cD)} + \frac{3}{2}\,\SCDL(\cD)$.
+
+\emph{Part~(1b).}
+(i) On $\tilde{f}^{\mathrm{shift}}_{m, d}$ ($L = m - d + 1$, $p_r = (r+d)/m \in G_m$, $q_r = r/m$), the linear-hat weights reduce to Kronecker deltas $w_{m,j}(p_r) = \mathbf{1}[j = r + d]$, so soft rounding is exact ($\SCDL_m(\cD_m) = \SCDL_m(\cD)$, $\Delta V(\cD_m) = \Delta V(\cD)$) and $\Delta V = \ECE_1 = d/m$. Since $q_r < p_r$ for every $r$, $\VCDL^{\pm}(\tilde{f}^{\mathrm{shift}}_{m, d}, \mu)$ only accumulates terms from $r$ with $q_r < \mu \le p_r$, attaining its supremum on grid points $\mu = t/m$:
+\[
+  \VCDL^-(\tilde{f}^{\mathrm{shift}}_{m, d}, t/m) \;=\; \frac{1}{mL} \sum_{r = \max(0, t-d)}^{\min(L-1, t-1)} (t - r).
+\]
+When $2d \le m + 1$, $d \le L$, so the window length is at most $d$ and attains its maximum $\sum_{s=1}^d s = \frac{d(d+1)}{2}$ at $t = d$, yielding $\VCDL = \frac{d(d+1)}{2mL}$. When $2d > m + 1$, $L < d$, so the maximal window contains all $L$ events at $t = d$, summing $\sum_{r=0}^{L-1} (d - r) = \frac{L(2d - L + 1)}{2} = \frac{L(3d - m)}{2}$, yielding $\VCDL = \frac{3d - m}{2m}$. For $\SCFDL_{m,i}$, because $q_r = (j - d)/m < j/m$, only the $j > i$ branch $\sum_{j > i} \pi_j (i - (j - d))_+$ is positive, summing $(i + d - j)_+$ over $j \in \{\max(d, i+1), \dots, m\}$. For $2d \le m + 2$, the maximum over $i$ occurs at $i = d - 1$ (summing $\sum_{s=1}^{d-1} s = \frac{d(d-1)}{2}$ over $j = d, \dots, 2d-2 \le m$, with $i = d$ tying only when $2d \le m + 1$), giving $\SCDL_m = \frac{d(d-1)}{2mL}$; at $d = 1$ this vanishes identically while $\Delta V = 1/m$.
+
+(ii) Fix $m = 2^k \ge 8$, $d^\star = d^\star(m)$, $L = m - d^\star + 1$. For $v_{\mathrm{quad}}(j/m, y) = 1 - (j/m - y)^2$, expected utility at probability $p$ is $1 - p(1-p) - (j/m - p)^2$, strictly maximized uniquely at $j$ when $p = j/m$. By~(F1)--(F2) and~(1a), any valid $\cD$ satisfies $\Delta V \le \ECE_1$, $\Delta V^2 \le \ECE_1^2 \le \CDL$, and $\Delta V \le \ECE_1(\cD_m) \le \sqrt{2\,\SCDL_m} + \frac{1}{m}$ (at the dyadic grid $m = 2^k$ whenever $\SCDL(\cD) \le 1/m$, using doubling monotonicity $\SCDL_m \le \SCDL_{2^j}$ for $j \ge k$). Since $m \ge 8$, maximality of $d^\star$ implies $3 \le d^\star \le m/2$, $L \ge 6$, $d^\star(d^\star - 1) \le 2L$, and $(d^\star + 1)d^\star > 2(L - 1)$, whence $(d^\star)^2 > m$ (\id{ShiftExplosion.lean:852}). On the same $L$-event ladder: $\tilde{f}^{\mathrm{shift}}_{m,1}$ attains $\ECE_1 = \Delta V = 1/m$; $\tilde{f}^{\mathrm{shift}}_{m,2}$ satisfies $\CDL \le 2\,\VCDL = \frac{6}{mL} \le \frac{1}{m}$ with $\Delta V = \frac{2}{m}$; and $\tilde{f}^{\mathrm{shift}}_{m, d^\star}$ satisfies $\SCDL_m = \frac{d^\star(d^\star - 1)}{2mL} \le \frac{1}{m}$, hence $\SCDL \le \max(\SCDL_m, 1/m) = \frac{1}{m}$ with $\Delta V = \frac{d^\star}{m} > \frac{1}{\sqrt{m}}$. All three predictors share the identical event prior $\theta_r = r/m$ ($r < L$).
+\end{proof}
+
+\section{Single-Instance Four-Way Audit Hierarchy, \texorpdfstring{$\Omega(K\varepsilon)$}{Omega(K eps)} Welfare Loss, and Sharp \texorpdfstring{$(N, d)$}{(N, d)} Breakdown at \texorpdfstring{$\DecCE = 0$}{DecCE = 0}}\label{sec:main2}
+
+We now compare $\DecCE$ against $\ECE_1$, $\CDL$, and $\SCDL$ on the exact same uniform ladder, quantify linear receiver welfare collapse, and establish the sharp $(N, d)$ dichotomy for Anchor~A3 Lemma~4.2 at exact $\DecCE = 0$.
+
+For $K \ge 2$ and $0 < \varepsilon \le \frac{1}{4K}$, define the \emph{halved-slope clustered-threshold} $K$-action utility family (\id{clusteredUtil}) by $s_0 = 0$, $s_a = \frac{1}{4} + \frac{a}{4K}$ ($a = 1, \dots, K-1$), $c_0 = \frac{1}{2}$, and
+\[
+  c_a \;=\; \frac{3}{8} - \frac{a}{8K} - \frac{a(a-1)\varepsilon}{32K},
+  \qquad v_{\mathrm{clus}}(a, y) \;=\; c_a + s_a y,
+\]
+so successive actions cross at clustered thresholds $\tau_a = \frac{1}{2} + (a-1)\frac{\varepsilon}{4}$. Define the $K$-point predictor $\cD_{\mathrm{clus}}(K, \varepsilon)$ (\id{clusteredDist}) placing mass $1/K$ at $(p_0, q_0) = (0, 0)$ and mass $1/K$ at $p_a = \tau_a + \frac{\varepsilon}{8}$, $q_a = p_a - K\varepsilon$ for $a = 1, \dots, K-1$.
+
+For multi-receiver $d = 2$ correlated prediction (\id{CorrPred2D}), consider $N = 2$ binary-action receivers ($a_1 = 1 \iff p_1 \ge \tau_1$, $a_2 = 1 \iff p_2 \ge \tau_2$, with $0 < \tau_1 < \tau_2 < 1$) on the perfectly correlated prior $(1-\thbar)\delta_{(0,0)} + \thbar\delta_{(1,1)}$ ($y_1 \equiv y_2$, $0 < \thbar < 1$) and sender utility $\pi_{01} = \Prb[a_1 = 0, a_2 = 1]$. A finite predictor $P = \{(\pi_k, p_{1,k}, p_{2,k}, q_k, a_{1,k}, a_{2,k})\}$ is \emph{closed-cell valid} (\id{ValidClosed}, allowing mediated/correlated boundary tie-breaking at $p_1 = \tau_1$ or $p_2 = \tau_2$) if $a_{i,k} = 0 \Rightarrow p_{i,k} \le \tau_i$ and $a_{i,k} = 1 \Rightarrow p_{i,k} \ge \tau_i$; it is \emph{strict-interior valid} (\id{ValidStrict}, zero tie-breaking) if all inequalities are strict. Exact $\DecCE = 0$ (\id{IsDecCalZero}) requires $\sum_{k : a_{i,k} = b} \pi_k(q_k - p_{j,k}) = 0$ for all $i, j \in \{1, 2\}$ and $b \in \{0, 1\}$.
+
+\begin{theorem}[Main Theorem 2; \id{mainTheorem2}]\label{thm:main2}
+The following hold universally:
+\begin{enumerate}[label=\textup{(2\alph*)},leftmargin=*,itemsep=3pt]
+  \item \emph{Single-instance four-way separation and tight linear $\Omega(K\varepsilon)$ welfare collapse:}
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=1pt]
+    \item For every dyadic $m = 2^k \ge 64$, $h = m/2$, $L = m - d^\star(m) + 1$, the half-shifted ladder distribution $\cD_{\mathrm{dec}}(h, L)$ (\id{decLadderDist}) is valid on the exact same $L$-event prior as Theorem~\ref{thm:main1}(1b-ii), satisfies $\DecCE(\cD_{\mathrm{dec}}, \mathrm{br}) \le \frac{1}{2L} < \frac{1}{m}$ for every best-response rule $\mathrm{br}$ of $v_{\mathrm{quad}}$, and achieves
+    \[
+      \sqrt{\frac{2}{m}} + \frac{1}{m} \;<\; \frac{1}{4} \;<\; \frac{m}{4L} \;=\; \Delta V(\cD_{\mathrm{dec}}),
+    \]
+    strictly separating all four audits $\ECE_1 < \CDL < \SCDL < \DecCE$ on one single instance.
+    \item For every $K \ge 2$ and $0 < \varepsilon \le \frac{1}{4K}$, $v_{\mathrm{clus}}(a, y) \in [\frac{7}{32}, \frac{3}{4}] \subseteq [0, 1]$, $\cD_{\mathrm{clus}}(K, \varepsilon)$ is valid with prior mean $\thbar < \frac{1}{2}$ (so prior optimal utility is $R_0 = \frac{1}{2}$), and there exists a best-response rule $\mathrm{br}$ with $\mathrm{br}(p_a) = a$ (uniquely forced on the support), $\DecCE(\cD_{\mathrm{clus}}, \mathrm{br}) \le \varepsilon$, and both swap regret (swapping all actions to $0$) and receiver welfare loss satisfying
+    \[
+      \mathrm{SwapReg}(\cD_{\mathrm{clus}}, v_{\mathrm{clus}}, \mathrm{br}, \mathbf{0}) \;\ge\; \frac{3(K-1)}{16}\varepsilon,
+      \qquad R_0 - R(\cD_{\mathrm{clus}}) \;\ge\; \frac{3(K-1)}{16}\varepsilon.
+    \]
+  \end{enumerate}
+  \item \emph{Sharp $(N, d)$ dichotomy for Anchor~A3 Lemma~4.2 at exact $\DecCE = 0$:}
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=1pt]
+    \item \emph{Positive extension ($d = 1$, all $N \ge 1$):} For any $N \ge 1$ receivers whose action rules $\mathrm{act}_i : \R \to [K_i]$ have convex-interval fibers (\id{HasConvexFibers}), every valid $\cD$ with $\DecCE(\cD, \mathrm{act}_i) = 0$ for all $i$ has zero bias on every joint-action profile $\alpha \in \prod_i [K_i]$ and admits a perfectly calibrated distribution $\cD'$ ($\ECE_1(\cD') = 0$) preserving $\thbar$ and every joint-action probability mass.
+    \item \emph{Sharp breakdown ($N = 2, d = 2$):} For all $0 < \tau_1 < \tau_2 < 1$ and $0 < \thbar < 1$, every perfectly calibrated $P$ ($p_1 = p_2 = q$) satisfies $\pi_{01}(P) = 0$, whereas defining
+    \[
+      \pi_{01}^\star(\tau_1, \tau_2; \thbar) \;:=\; \min\!\left(\frac{\tau_1(1 - \thbar)}{(1 - \tau_1)(\tau_1 + \tau_2)},\;\; \frac{(1 - \tau_2)\thbar}{\tau_2(2 - \tau_1 - \tau_2)}\right) > 0,
+    \]
+    every closed-cell $\DecCE = 0$ predictor satisfies $\pi_{01}(P) \le \pi_{01}^\star$; equality $\pi_{01} = \pi_{01}^\star$ is attained by a 4-signal closed-cell predictor; every unmediated deterministic best-response predictor ($p_1(k_1) = p_1(k_2) \wedge p_2(k_1) = p_2(k_2) \Rightarrow a(k_1) = a(k_2)$ on positive-mass atoms) satisfies the \emph{strict} inequality $\pi_{01}(P) < \pi_{01}^\star$; and for every $\delta > 0$ there exists a strict-interior zero-tie-breaking predictor with $\pi_{01}^\star - \delta < \pi_{01}(P)$ and $0 < \pi_{01}(P)$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea]
+For~(2a-i), pairing event $r < h$ with event $r + h$ (when $r + h < L$) collapses predictions onto $\{h/m, \dots, (m-1)/m\}$ with constant per-point bias $-\frac{1}{2L}$. For~(2a-ii), clustering thresholds within width $K\varepsilon/4$ keeps all slopes in $[1/4, 1/2]$ and forces every active atom $a \ge 1$ to mispredict by $K\varepsilon$ while losing at least $\frac{3}{16}K\varepsilon$ per atom relative to action $0$. For~(2b-i), convex fibers let every joint-action cell be expressed via prefix cuts of single-receiver actions, telescoping cumulative bias to zero on every atomic interval. For~(2b-ii), aggregating into the four joint-action cells isolates a two-parameter checkerboard nullspace $(c_1, c_2)$ controlled by two explicit seven-term dual identities; complementary slackness forces the $(0,1)$ and $(1,0)$ cells to collide at $(\tau_1, \tau_2)$, refuting unmediated attainment.
+\end{proof}
+
+\begin{proof}
+\emph{Part~(2a-i).}
+Fix $m = 2^k \ge 64$, $h = m/2$, $L = m - d^\star(m) + 1$. Since $d^\star(m) \le m/2$, $h < L < 2h$. In $\cD_{\mathrm{dec}}(h, L)$, each prediction $p_r = \frac{h+r}{2h}$ ($r < h$) merges event $r$ ($\theta_r = \frac{r}{2h}$) with event $h + r$ ($\theta_{h+r} = \frac{h+r}{2h}$) whenever $h + r < L$ (weight $2/L$, conditional mean $\frac{2r+h}{4h}$), and carries event $r$ alone otherwise (weight $1/L$, conditional mean $\frac{r}{2h}$). In both cases $\pi_r(q_r - p_r) = -\frac{1}{2L}$ identically. Because $v_{\mathrm{quad}}$ assigns distinct grid predictions $p_r \in G_m$ to distinct actions, each action bin contains at most one support point, giving $\DecCE(\cD_{\mathrm{dec}}, \mathrm{br}) = \frac{1}{2L} < \frac{1}{m}$ (since $L > m/2$). Total upward gain is $\Delta V = h \cdot \frac{1}{2L} = \frac{m}{4L} > \frac{1}{4}$ (since $L < m$). Finally, for $m \ge 64$, $\sqrt{2/m} + 1/m \le \frac{\sqrt{2}}{8} + \frac{1}{64} < \frac{1}{4}$ (squaring confirms $(\frac{1}{4} - \frac{1}{m})^2 > \frac{2}{m}$ for all $m \ge 40$).
+
+\emph{Part~(2a-ii).}
+For $K \ge 2$ and $0 < \varepsilon \le \frac{1}{4K}$, direct algebra verifies $U_{v_{\mathrm{clus}}}(a, p) - U_{v_{\mathrm{clus}}}(a-1, p) = (s_a - s_{a-1})(p - \tau_a)$ with $s_1 - s_0 = \frac{1}{4} + \frac{1}{4K} > 0$ and $s_a - s_{a-1} = \frac{1}{4K} > 0$ for $a \ge 2$, while $\tau_a = \frac{1}{2} + (a-1)\frac{\varepsilon}{4}$ is strictly increasing. Hence $p_0 = 0 < \tau_1$ strictly prefers action $0$, and each $p_a = \tau_a + \frac{\varepsilon}{8} \in (\tau_a, \tau_{a+1})$ strictly prefers action $a$ ($\mathrm{br}(p_a) = a$ uniquely on the support). Payoff range bounds follow from $a(a-1)\varepsilon/(32K) \le K\varepsilon/32 \le 1/128$, giving $v_{\mathrm{clus}}(a, y) \in [\frac{7}{32}, \frac{3}{4}] \subseteq [0, 1]$. For $\cD_{\mathrm{clus}}$, $q_a = p_a - K\varepsilon \in [\frac{1}{4}, \frac{9}{16}]$, so every atom has $\pi_a |q_a - p_a| = \frac{1}{K}(K\varepsilon) = \varepsilon$ for $a \ge 1$ and $0$ for $a = 0$, giving $\DecCE = \varepsilon$. Prior mean satisfies $\thbar < \frac{1}{2} = \tau_1$, so action $0$ (payoff $1/2$) maximizes prior expected utility: $R_0 = 1/2$. For every $a \ge 1$, $U_{v_{\mathrm{clus}}}(0, q_a) - U_{v_{\mathrm{clus}}}(a, q_a) = \sum_{j=1}^a (s_j - s_{j-1})(\tau_j - q_a) \ge s_1(\tau_1 - q_a) > \frac{1}{4}\bigl(K\varepsilon - \frac{K\varepsilon}{4}\bigr) = \frac{3}{16}K\varepsilon$. Averaging over the $K - 1$ active atoms of mass $1/K$ yields both $\mathrm{SwapReg}(\cD_{\mathrm{clus}}, v_{\mathrm{clus}}, \mathrm{br}, \mathbf{0}) \ge \frac{3(K-1)}{16}\varepsilon$ and $R_0 - R(\cD_{\mathrm{clus}}) = \sum_{a=1}^{K-1} \frac{1}{K}\bigl(\frac{1}{2} - U_{v_{\mathrm{clus}}}(a, q_a)\bigr) \ge \frac{3(K-1)}{16}\varepsilon$.
+
+\emph{Part~(2b-i).}
+Sort the distinct support predictions $p_{(1)} < \dots < p_{(r)}$. For each receiver $i$, convex-interval fibers imply that every action fiber $F_{i,a} = \{p_{(t)} : \mathrm{act}_i(p_{(t)}) = a\}$ is a contiguous block of sorted indices; hence every prefix $\{1, \dots, t\}$ ending at a boundary where $\mathrm{act}_i(p_{(t)}) \ne \mathrm{act}_i(p_{(t+1)})$ is a disjoint union of complete fibers of receiver $i$. By $\DecCE(\cD, \mathrm{act}_i) = 0$, the cumulative signed bias $S(t) := \sum_{u=1}^t \pi_{(u)}(q_{(u)} - p_{(u)})$ vanishes at $t = 0$, $t = r$, and at every index $t$ where \emph{any} receiver changes action. Consequently, on every maximal contiguous run $R_\ell = \{t_{\ell-1}+1, \dots, t_\ell\}$ of constant joint action $\alpha$, the bias sum equals $S(t_\ell) - S(t_{\ell-1}) = 0$. Summing over runs sharing joint action $\alpha$ proves zero bias on every joint-action profile $\alpha$. Replacing each positive-mass joint-action profile $\alpha$ ($\Pi_\alpha := \sum_{\mathrm{act}(p_k)=\alpha} \pi_k > 0$) by a single atom of mass $\Pi_\alpha$ at its conditional mean $\bar{q}_\alpha = \bar{p}_\alpha$ (which lies in the convex hull of $\{p_k : \mathrm{act}(p_k) = \alpha, \pi_k > 0\}$, hence satisfies $\mathrm{act}(\bar{p}_\alpha) = \alpha$ by convexity of every receiver's fibers---which in turn forces distinct positive-mass profiles to have distinct $\bar{p}_\alpha$, guaranteeing injectivity without collision; \id{MultiReceiverDecCal.lean:811--875}) yields $\cD'$ with $\ECE_1(\cD') = 0$, preserving $\thbar$ and every joint-action probability mass.
+
+\emph{Part~(2b-ii).}
+First, if $p_{1,k} = p_{2,k} = q_k$ for all $k$, then any atom with $(a_{1,k}, a_{2,k}) = (0, 1)$ would require $\tau_2 \le p_{2,k} = p_{1,k} \le \tau_1$, contradicting $\tau_1 < \tau_2$; hence $\pi_{01}(P) = 0$.
+
+Now let $P$ be any finite-support closed-cell $\DecCE = 0$ predictor. Aggregate mass, outcome mass, and prediction mass within each of the four cells $(a_1, a_2) \in \{0,1\}^2$:
+\[
+  \pi_{ab} := \sum_{(a_1,a_2)=(a,b)} \pi_k, \qquad Q_{ab} := \sum_{(a_1,a_2)=(a,b)} \pi_k q_k, \qquad P^{(j)}_{ab} := \sum_{(a_1,a_2)=(a,b)} \pi_k p_{j,k} \quad (j \in \{1, 2\}).
+\]
+Then $\sum_{a,b} \pi_{ab} = 1$ and $\sum_{a,b} Q_{ab} = \thbar$. Setting $c_j := Q_{00} - P^{(j)}_{00}$, the four $\DecCE = 0$ equations on $a_1 \in \{0,1\}$ and $a_2 \in \{0,1\}$ force the exact checkerboard structure
+\[
+  P^{(j)}_{00} = Q_{00} - c_j, \qquad P^{(j)}_{01} = Q_{01} + c_j, \qquad P^{(j)}_{10} = Q_{10} + c_j, \qquad P^{(j)}_{11} = Q_{11} - c_j \qquad (j \in \{1, 2\}).
+\]
+Closed-cell validity (\id{ValidClosed}) yields eight nonnegative slacks:
+\begin{align*}
+  s_1 &:= \tau_1 \pi_{00} - P^{(1)}_{00} \ge 0, & s_2 &:= P^{(2)}_{00} \ge 0, &
+  s_3 &:= \tau_1 \pi_{01} - P^{(1)}_{01} \ge 0, & s_4 &:= P^{(2)}_{01} - \tau_2 \pi_{01} \ge 0, \\
+  s_5 &:= P^{(1)}_{10} - \tau_1 \pi_{10} \ge 0, & s_6 &:= \tau_2 \pi_{10} - P^{(2)}_{10} \ge 0, &
+  s_7 &:= \pi_{11} - P^{(1)}_{11} \ge 0, & s_8 &:= P^{(2)}_{11} - \tau_2 \pi_{11} \ge 0.
+\end{align*}
+Direct polynomial expansion (substituting $P^{(j)}_{ab}$ via $Q_{ab}, c_j$ and eliminating $c_1, c_2, Q_{ab}$, and $\pi_{00}, \pi_{10}, \pi_{11}$ identically) establishes two exact seven-term dual identities (\id{MultiReceiver\allowbreak DecCal.lean}, lines~1202--1223):
+\begin{align}
+  (\tau_2 - \tau_1)\bigl(\tau_1(1-\thbar) - \pi_{01}(1-\tau_1)(\tau_1 + \tau_2)\bigr)
+  &= (\tau_2 - \tau_1) s_1 + (1-\tau_1)(\tau_2-\tau_1) s_2 + (\tau_2 - \tau_1^2) s_3 \notag\\
+  &\quad + \tau_2(1-\tau_1) s_4 + \tau_1(1-\tau_2) s_5 \notag\\
+  &\quad + \tau_1(1-\tau_1) s_6 + \tau_1(\tau_2-\tau_1) s_7, \label{eq:dual1} \\
+  (\tau_2 - \tau_1)\bigl((1-\tau_2)\thbar - \pi_{01}\tau_2(2-\tau_1-\tau_2)\bigr)
+  &= (1-\tau_2)(\tau_2-\tau_1) s_2 + \tau_2(1-\tau_1) s_3 \notag\\
+  &\quad + (2\tau_2 - \tau_1 - \tau_2^2) s_4 + \tau_2(1-\tau_2) s_5 \notag\\
+  &\quad + \tau_1(1-\tau_2) s_6 + \tau_2(\tau_2-\tau_1) s_7 + (\tau_2-\tau_1) s_8. \label{eq:dual2}
+\end{align}
+Because $0 < \tau_1 < \tau_2 < 1$, every coefficient on the right-hand sides of~\eqref{eq:dual1}--\eqref{eq:dual2} is \emph{strictly positive} (noting $\tau_2 - \tau_1^2 = (\tau_2 - \tau_1) + \tau_1(1-\tau_1) > 0$ and $2\tau_2 - \tau_1 - \tau_2^2 = (\tau_2 - \tau_1) + \tau_2(1-\tau_2) > 0$). Dividing by $\tau_2 - \tau_1 > 0$ proves $\pi_{01}(P) \le \pi_{01}^\star(\tau_1, \tau_2; \thbar)$.
+
+\emph{Strict unattainability under unmediated deterministic best response:} Suppose $P$ attains equality in either~\eqref{eq:dual1} or~\eqref{eq:dual2} with $\pi_{01} > 0$. Since all coefficients on $s_3, s_4, s_5, s_6$ are strictly positive in \emph{both} identities, complementary slackness forces $s_3 = s_4 = s_5 = s_6 = 0$. Furthermore, $P^{(2)}_{01} - P^{(1)}_{01} = c_2 - c_1 = P^{(2)}_{10} - P^{(1)}_{10}$; substituting $s_3 = s_4 = s_5 = s_6 = 0$ gives $(\tau_2 - \tau_1)\pi_{01} = c_2 - c_1 = (\tau_2 - \tau_1)\pi_{10}$, so $\pi_{10} = \pi_{01} > 0$. Because every atom in cell $(0,1)$ has $p_{1,k} \le \tau_1$ and $p_{2,k} \ge \tau_2$, $s_3 = s_4 = 0$ forces $p_{1,k} = \tau_1$ and $p_{2,k} = \tau_2$ for every positive-mass atom in cell $(0,1)$; similarly $s_5 = s_6 = 0$ forces $p_{1,k} = \tau_1$ and $p_{2,k} = \tau_2$ for every positive-mass atom in cell $(1,0)$. Thus positive-mass atoms from both $(0,1)$ and $(1,0)$ share the identical prediction pair $(\tau_1, \tau_2)$, contradicting any unmediated deterministic best-response rule. Hence $\pi_{01}(P) < \pi_{01}^\star$ strictly.
+
+\emph{Closed-cell attainment and strict-interior density:} Write $B_1 = \frac{\tau_1(1-\thbar)}{(1-\tau_1)(\tau_1+\tau_2)}$ and $B_2 = \frac{(1-\tau_2)\thbar}{\tau_2(2-\tau_1-\tau_2)}$. When $B_1 \le B_2$, algebraic comparison yields $\thbar > \tau_1$; setting $(\pi_{00}, \pi_{01}, \pi_{10}, \pi_{11}) = (\frac{\tau_2-\tau_1}{\tau_1}B_1, B_1, B_1, \frac{\thbar-\tau_1}{1-\tau_1})$, $(Q_{00}, Q_{01}, Q_{10}, Q_{11}) = (0, \tau_2 B_1, \tau_2 B_1, \pi_{11} + c_1)$, $c_1 = -(\tau_2 - \tau_1)B_1$, $c_2 = 0$ constructs a 4-signal closed-cell predictor attaining $\pi_{01} = B_1 = \pi_{01}^\star$. Symmetrically, when $B_2 \le B_1$, $\thbar < \tau_2$, and $(\pi_{00}, \pi_{01}, \pi_{10}, \pi_{11}) = (\frac{\tau_2-\thbar}{\tau_2}, B_2, B_2, \frac{\tau_2-\tau_1}{1-\tau_2}B_2)$, $(Q_{00}, Q_{01}, Q_{10}, Q_{11}) = (0, \tau_2 B_2, \tau_2 B_2, \tau_2 \pi_{11})$, $c_1 = -(\tau_2 - \tau_1)B_2$, $c_2 = 0$ attains $\pi_{01} = B_2 = \pi_{01}^\star$. Finally, constructing an explicit 4-signal strict-interior $\DecCE = 0$ predictor $P_{\mathrm{int}}$ with $\pi_{01}(P_{\mathrm{int}}) > 0$ and taking the cellwise convex mixture $(1 - t)P^\star + t P_{\mathrm{int}}$ for sufficiently small $t \in (0, 1)$ preserves $\DecCE = 0$, strictly opens all cell boundary inequalities (\id{ValidStrict}), and achieves $\pi_{01} > \pi_{01}^\star - \delta$ (\id{MultiReceiverDecCal.lean:1551--1822}).
+\end{proof}
+
+\section{Audit-Aware \texorpdfstring{$\gamma$}{gamma}-Skeptical Receivers and Epistemic Blackouts}\label{sec:main3}
+
+Fix prior mean $0 < \thbar < \tau < 1$, audit budget $\varepsilon \ge 0$, and receiver skepticism weight $\gamma \in [0, 1]$. Upon observing prediction $p$ with marginal probability $\pi > 0$ under an audit $\VCDL(\cD) \le \varepsilon$ (or $\ECE_1(\cD) \le \varepsilon$), the conditional mean $q$ is locally compatible with $[\max(0, p - \varepsilon/\pi), \min(1, p + \varepsilon/\pi)]$. A $\gamma$-Hurwicz skeptical receiver takes action $a = 1$ (\id{IsSkepticalActive}) iff $\pi > 0$ and
+\[
+  \tau \pi \;\le\; (1 - \gamma) p \pi + \gamma \max(0, p\pi - \varepsilon),
+\]
+yielding active probability mass $V(\cD) = \sum_{k \in \mathrm{Act}} \pi_k$ (\id{skepticalActMass}) and receiver welfare relative to the prior action $a = 0$ given by $R(\cD) - R_0 = \sum_{k \in \mathrm{Act}} \pi_k(q_k - \tau)$ (\id{skepticalRelWelfare}). Define the critical thresholds for $\gamma > 0$ and $\gamma > 1 - \tau$:
+\[
+  \varepsilon_{\mathrm{hon}}^\star(\gamma) := \frac{(1 - \tau)\thbar}{\gamma},
+  \qquad \varepsilon_{\mathrm{strat}}^\star(\gamma) := \min\!\left(\frac{1 - \tau}{\gamma},\;\; \frac{(1 - \tau)\thbar}{\gamma + \tau - 1}\right).
+\]
+
+\begin{theorem}[Main Theorem 3; \id{mainTheorem3}]\label{thm:main3}
+Fix any $0 < \thbar < \tau < 1$, $\varepsilon \ge 0$, and $\gamma \in [0, 1]$. Let ``honest'' refer to perfectly calibrated predictors ($\forall k, p_k = q_k$) and ``strategic'' to arbitrary valid predictors satisfying $\VCDL(\cD) \le \varepsilon$ (attained with $\ECE_1(\cD) = \VCDL(\cD) \le \varepsilon$ by a $K = 1$ active-message two-point predictor):
+\begin{enumerate}[label=\textup{(3\alph*)},leftmargin=*,itemsep=2pt]
+  \item \emph{Regime~I (Sub-critical, $\gamma \le 1 - \tau$):} Zero blackout occurs for all $\varepsilon \ge 0$;
+  \[
+    \tau\,V_{\mathrm{strat}}^\star = \min\!\bigl(\tau, \thbar + (1-\gamma)\varepsilon\bigr),
+    \qquad \tau\,V_{\mathrm{hon}}^\star = \begin{cases} \thbar - \gamma\varepsilon & \text{if } \varepsilon \le \thbar, \\ (1 - \gamma)\thbar & \text{if } \varepsilon > \thbar \;\; (\text{Branch-B honest plateau}). \end{cases}
+  \]
+  \item \emph{Regime~II (Super-critical surviving, $\gamma > 1 - \tau$ and $\varepsilon \le \varepsilon_{\mathrm{strat}}^\star(\gamma)$):}
+  Strategic optimal activation satisfies $\tau\,V_{\mathrm{strat}}^\star = \min(\tau, \thbar + (1-\gamma)\varepsilon) \ge \thbar$. Every optimal strategic predictor obeys $R_{\mathrm{strat}} - R_0 \le -\min(\tau - \thbar, (1-\gamma)\varepsilon)$ (attained with equality by the canonical $K = 1$ optimal predictor): hence strategic inflation \emph{strictly degrades} receiver welfare below $R_0$ for all $\gamma \in (1 - \tau, 1)$ and attains exact boundary equality $R_{\mathrm{strat}} = R_0$ at $\gamma = 1$. Meanwhile, honest optimal activation satisfies $\tau\,V_{\mathrm{hon}}^\star = \thbar - \gamma\varepsilon$ with $R_{\mathrm{hon}} - R_0 = \gamma\varepsilon$ whenever $\varepsilon \le \varepsilon_{\mathrm{hon}}^\star(\gamma)$, and $V_{\mathrm{hon}} = 0$ identically whenever $\varepsilon > \varepsilon_{\mathrm{hon}}^\star(\gamma)$.
+  \item \emph{Regime~III (Total epistemic blackout cliff, $\gamma > 1 - \tau$ and $\varepsilon > \varepsilon_{\mathrm{strat}}^\star(\gamma)$):} Every valid predictor with $\VCDL(\cD) \le \varepsilon$ satisfies $V(\cD) = 0$ identically.
+  \item \emph{Skepticism-Forced Inflation Paradox ($\gamma > 1 - \tau$):} The survival window $(\varepsilon_{\mathrm{hon}}^\star(\gamma), \varepsilon_{\mathrm{strat}}^\star(\gamma)]$ is strictly non-empty ($\varepsilon_{\mathrm{hon}}^\star(\gamma) < \varepsilon_{\mathrm{strat}}^\star(\gamma)$), satisfies exact ratio $\tau\,\varepsilon_{\mathrm{strat}}^\star(1) = \varepsilon_{\mathrm{hon}}^\star(1)$ (a $1/\tau\times$ factor) at $\gamma = 1$, and terminates in a discontinuous blackout cliff of height
+  \[
+    \Delta_{\mathrm{cliff}}(\gamma) \;:=\; \lim_{\varepsilon \uparrow \varepsilon_{\mathrm{strat}}^\star(\gamma)} V_{\mathrm{strat}}^\star(\varepsilon, \gamma) \;=\; \min\!\left(1,\; \frac{\gamma\thbar}{\gamma + \tau - 1}\right) \;\ge\; \frac{\thbar}{\tau} \;>\; 0.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea]
+For any valid distribution $\cD$ with non-empty active set $\mathrm{Act}$ and total active mass $\Pi = \sum_{k \in \mathrm{Act}} \pi_k > 0$, let $p_{\min} = \min_{k \in \mathrm{Act}} p_k$ with weight $\pi_{\min} \le \Pi$. Evaluating $\VCDL^-(\cD, p_{\min})$ yields $p_{\min}\Pi - \thbar \le \VCDL(\cD) \le \varepsilon$, while the activation condition at $p_{\min}$ gives either $p_{\min}\Pi \ge \tau \Pi + \gamma\varepsilon$ (Branch~A: $p_{\min}\pi_{\min} \ge \varepsilon$) or $(1-\gamma)p_{\min}\Pi \ge \tau\Pi$ (Branch~B: $p_{\min}\pi_{\min} < \varepsilon$). Combining with $p_{\min} \le 1$ yields every upper bound in all three regimes simultaneously; two-point witnesses realize every bound with $\ECE_1 = \VCDL$.
+\end{proof}
+
+\begin{proof}
+Fix any valid $\cD$ with $\thbar(\cD) = \thbar$ and $\VCDL(\cD) \le \varepsilon$, and let $\Pi = V(\cD)$. If $\Pi = 0$, every upper bound holds trivially; assume $\Pi > 0$ so $\mathrm{Act} \ne \varnothing$, and pick $k_0 \in \mathrm{Act}$ minimizing $p_k$ over $\mathrm{Act}$. Write $p_{\min} = p_{k_0} \in [0, 1]$ and $\pi_0 = \pi_{k_0} \in (0, \Pi]$. For every $k \in \mathrm{Act}$, $p_k \ge p_{\min}$, so
+\begin{align*}
+  p_{\min}\Pi - \thbar
+  &\le \sum_{k \in \mathrm{Act}} \pi_k(p_{\min} - q_k)
+  \le \sum_{k : p_k \ge p_{\min}} \pi_k (p_{\min} - q_k)_+ \\
+  &\le \VCDL^-(\cD, p_{\min}) \le \VCDL(\cD) \le \varepsilon.
+\end{align*}
+Moreover, if $\cD$ is honest ($p_k = q_k$ for all $k$), then $p_{\min}\Pi \le \sum_{k \in \mathrm{Act}} \pi_k q_k \le \thbar$ directly. Now examine the activation inequality $\tau\pi_0 \le (1-\gamma)p_{\min}\pi_0 + \gamma\max(0, p_{\min}\pi_0 - \varepsilon)$ in two cases:
+
+\emph{Case A ($p_{\min}\pi_0 \ge \varepsilon$):} Then $\tau \pi_0 \le p_{\min}\pi_0 - \gamma\varepsilon$. Since $0 < \pi_0 \le \Pi$ and $\gamma \ge 0$, dividing by $\pi_0$ and multiplying by $\Pi$ gives $\tau\Pi \le p_{\min}\Pi - \gamma\varepsilon \frac{\Pi}{\pi_0} \le p_{\min}\Pi - \gamma\varepsilon$, and because $p_{\min} \le 1$, we also obtain $(1 - \tau)\pi_0 \ge \gamma\varepsilon$, hence $(1 - \tau)\Pi \ge \gamma\varepsilon$. Combining $\tau\Pi + \gamma\varepsilon \le p_{\min}\Pi \le \thbar + \varepsilon$ gives $\tau\Pi \le \thbar + (1-\gamma)\varepsilon$ (strategic) and $\tau\Pi \le \thbar - \gamma\varepsilon$ (honest). Furthermore, for $\gamma > 1 - \tau$:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Strategic: $\gamma\varepsilon \le (1-\tau)\Pi \le 1 - \tau$, and $\tau\Pi \le \thbar + (1-\gamma)\varepsilon$ together with $\gamma\varepsilon \le (1-\tau)\Pi$ implies $\tau\gamma\varepsilon \le (1-\tau)(\thbar + (1-\gamma)\varepsilon)$, which rearranges to $(\gamma + \tau - 1)\varepsilon \le (1-\tau)\thbar$.
+  \item Honest: $\gamma\varepsilon \le (1-\tau)\Pi$ and $\tau\Pi \le \thbar - \gamma\varepsilon$ imply $\tau\gamma\varepsilon \le (1-\tau)(\thbar - \gamma\varepsilon)$, i.e., $\gamma\varepsilon \le (1-\tau)\thbar$.
+\end{itemize}
+
+\emph{Case B ($p_{\min}\pi_0 < \varepsilon$):} Activation reduces to $\tau\pi_0 \le (1-\gamma)p_{\min}\pi_0$, i.e., $\tau \le (1-\gamma)p_{\min} \le 1 - \gamma$. Thus Case~B is \emph{impossible} whenever $\gamma > 1 - \tau$. When $\gamma \le 1 - \tau$, $\tau\Pi \le (1-\gamma)p_{\min}\Pi \le (1-\gamma)(\thbar + \varepsilon) \le \thbar + (1-\gamma)\varepsilon$ (strategic) and $\tau\Pi \le (1-\gamma)\thbar$ (honest); moreover, when $\varepsilon \le \thbar$, $(1-\gamma)\thbar \le \thbar - \gamma\varepsilon$.
+
+This single argument establishes every strategic and honest upper bound across Regimes~I, II, and~III (including total blackout in Regime~III whenever $\gamma\varepsilon > 1 - \tau$ or $(\gamma + \tau - 1)\varepsilon > (1-\tau)\thbar$). For receiver welfare, note unconditionally that
+\[
+  R(\cD) - R_0 \;=\; \sum_{k \in \mathrm{Act}} \pi_k(q_k - \tau) \;\le\; \thbar - \tau\Pi,
+\]
+since $q_k \ge 0$ on inactive atoms; thus any strategic predictor attaining $\tau\Pi = \min(\tau, \thbar + (1-\gamma)\varepsilon)$ satisfies $R(\cD) - R_0 \le \thbar - \min(\tau, \thbar + (1-\gamma)\varepsilon) = -\min(\tau - \thbar, (1-\gamma)\varepsilon)$.
+
+\emph{Two-point attainment with $\ECE_1 = \VCDL$:} Every two-point distribution placing mass $1 - V$ at $(0, 0)$ and mass $V \in (0, 1]$ at $(p_1, q_1)$ with $q_1 = \thbar / V \le p_1$ satisfies $\ECE_1 = \VCDL = V(p_1 - q_1)$ (and $R - R_0 = \thbar - \tau V$).
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Strategic in Regimes~I--II: Set $V = \min(1, (\thbar + (1-\gamma)\varepsilon)/\tau)$ and $p_1 = \min(1, \tau + \gamma\varepsilon/V)$ (or $p_1 = \tau/(1-\gamma)$ if $\gamma \le 1-\tau$ and $\tau V + \gamma\varepsilon > V$). Direct verification confirms $p_1 \in [q_1, 1]$, $\ECE_1 = \VCDL \le \varepsilon$, active mass $V$, and $R - R_0 = -\min(\tau - \thbar, (1-\gamma)\varepsilon)$.
+  \item Honest in Regime~I and Regime~II ($\varepsilon \le \varepsilon_{\mathrm{hon}}^\star$): Set $p_1 = q_1 = \thbar / V$ with $V = (\thbar - \gamma\varepsilon)/\tau$ (Case~A, yielding $R_{\mathrm{hon}} - R_0 = \thbar - \tau V = \gamma\varepsilon$) or $V = (1-\gamma)\thbar/\tau$ (Branch~B when $\gamma \le 1-\tau$ and $\varepsilon > \thbar$).
+\end{itemize}
+
+\emph{Part~(3d):} When $\gamma > 1 - \tau$ and $0 < \thbar < \tau < 1$, cross-multiplication verifies $\frac{(1-\tau)\thbar}{\gamma} < \frac{1-\tau}{\gamma}$ (since $\thbar < 1$) and $\frac{(1-\tau)\thbar}{\gamma} < \frac{(1-\tau)\thbar}{\gamma+\tau-1}$ (since $\gamma + \tau - 1 < \gamma$), so $\varepsilon_{\mathrm{hon}}^\star(\gamma) < \varepsilon_{\mathrm{strat}}^\star(\gamma)$ strictly. At $\gamma = 1$, $\varepsilon_{\mathrm{strat}}^\star(1) = \min(1-\tau, \frac{(1-\tau)\thbar}{\tau}) = \frac{(1-\tau)\thbar}{\tau} = \frac{1}{\tau}\varepsilon_{\mathrm{hon}}^\star(1)$. Evaluating $\min(\tau, \thbar + (1-\gamma)\varepsilon_{\mathrm{strat}}^\star(\gamma))$ on both branches of the seam $\gamma = \frac{1-\tau}{1-\thbar}$ equals $\tau \min(1, \frac{\gamma\thbar}{\gamma+\tau-1}) \ge \thbar$, yielding $\Delta_{\mathrm{cliff}}(\gamma) \ge \thbar/\tau > 0$.
+\end{proof}
+
+\section{Dyadic Collapse, \texorpdfstring{$K\times$}{Kx} Revelation-Principle Failure, \texorpdfstring{$\LPSCDL$}{LP-SCDL} Duality, and Complexity Dichotomy}\label{sec:main4}
+
+We now resolve Anchor~A1's Section~1.3 open questions for Anchor~A2's soft-binned $\SCDL$.
+For $K \ge 2$, define the fixed-threshold ($\tau = 1/4$) $K$-point pre-contraction predictor $\cD_{\mathrm{before}}(K)$ (\id{revBefore}) by $\pi_r = \frac{1}{K}$, $p_r = \frac{1}{4} + \frac{2r+1}{4K}$, $q_r = \frac{1}{4} + \frac{r}{2K}$ ($r = 0, \dots, K-1$), and its mean contraction $\cD_{\mathrm{after}}(K)$ (\id{revAfter}) by the single atom $(1, \frac{1}{2}, \frac{1}{2} - \frac{1}{4K})$.
+
+For a finite instance with $n \ge 1$ events ($\lambda_e \ge 0$, $\sum_e \lambda_e = 1$, $\theta_e \in [0, 1]$), grid $m \ge 1$, sender utility $u_j$ on grid points $j/m$, and budget $\varepsilon \ge 0$, define the $O(m^2 + nm)$-size perspective linear program $\LPSCDL$ (\id{LPSCDLFeasible}, \id{lpSCDLObj}):
+\begin{align*}
+  \max_{x \ge 0,\; s \ge 0} \quad &\sum_{e=0}^{n-1}\sum_{j=0}^{m} u_j\,x_{e,j} \\
+  \text{s.t.}\quad &\sum_{j=0}^{m} x_{e,j} = \lambda_e \quad (\forall e), \qquad \sum_{j=0}^{m} s_{i,j} \le \varepsilon \quad (\forall i < m), \\
+  &\sum_{e=0}^{n-1} x_{e,j}\bigl(m\theta_e - (i+1)\bigr) \le m\,s_{i,j} \;\; (j \le i), \qquad \sum_{e=0}^{n-1} x_{e,j}\bigl(i - m\theta_e\bigr) \le m\,s_{i,j} \;\; (j > i),
+\end{align*}
+whose dual (\id{LPSCDLDualFeasible}, \id{lpSCDLDualObj}) minimizes $\sum_e \lambda_e \psi_e + \varepsilon \sum_{i < m} \alpha_i$ over $\psi \in \R^n$, $\alpha_i \ge 0$, and $0 \le \beta_{i,j} \le \alpha_i$ subject to
+\[
+  m\,u_j \;\le\; m\,\psi_e + \sum_{i=0}^{m-1} \beta_{i,j}\Bigl(\mathbf{1}[j \le i]\bigl(m\theta_e - (i+1)\bigr) + \mathbf{1}[j > i]\bigl(i - m\theta_e\bigr)\Bigr) \qquad (\forall e, j).
+\]
+Notice that for uniform $\alpha_i \equiv \alpha$, the dual penalty integrates linearly over $i$ into a quadratic cost in $(j/m - \theta_e)$.
+
+\begin{theorem}[Main Theorem 4; \id{mainTheorem4}]\label{thm:main4}
+The following hold universally:
+\begin{enumerate}[label=\textup{(4\alph*)},leftmargin=*,itemsep=2pt]
+  \item \emph{Exact dyadic collapse of verbatim Anchor~A2 $\SCDL$:} Every valid finite $\cD$ satisfies $\SCDL(\cD) \le 1/2$ unconditionally. For every $\varepsilon \in (0, 1/2]$, letting $k \ge 1$ be the unique minimal integer with $2^k \varepsilon \ge 1$,
+  \[
+    \SCDL(\cD) \le \varepsilon \;\iff\; \SCDL_{2^k}(\cD) \le \varepsilon.
+  \]
+  \item \emph{Fixed-threshold ($\tau = 1/4$) failure of Anchor~A1 Lemma~5.2:} For every $K \ge 2$, $\cD_{\mathrm{before}}(K)$ is supported entirely inside $[\frac{1}{4}, \frac{3}{4}]$ with mean prediction $\frac{1}{2}$ and mean outcome $\frac{1}{2} - \frac{1}{4K}$ matching $\cD_{\mathrm{after}}(K)$, yet mean contraction amplifies calibration error by an \emph{exact} factor of $K$ under $\VCDL$ and $\SCDL_{8K}$ and by \emph{at least} $K$ under $\CDL$:
+  \begin{gather*}
+    \VCDL(\cD_{\mathrm{after}}) = K\,\VCDL(\cD_{\mathrm{before}}), \qquad
+    \SCDL_{8K}(\cD_{\mathrm{after}}) = K\,\SCDL_{8K}(\cD_{\mathrm{before}}), \\
+    \CDL(\cD_{\mathrm{after}}) \ge K\,\CDL(\cD_{\mathrm{before}}).
+  \end{gather*}
+  \item \emph{Exact $\LPSCDL$ equivalence and purely algebraic Fourier--Motzkin Farkas strong duality:} For every $n, m \ge 1$, PMF $\lambda$, $\theta \in [0, 1]^n$, $u \in \R^{m+1}$, and $\varepsilon \ge 0$, every grid channel $x \ge 0$ with $\sum_j x_{e,j} = \lambda_e$ induces a valid grid distribution $\cD_x$ satisfying $(\exists s,\, \mathrm{Feas}(x,s)) \iff \SCDL_m(\cD_x) \le \varepsilon$; weak duality $\mathrm{Obj}(x) \le \mathrm{DualObj}(\psi, \alpha)$ holds universally; and there exist primal-dual feasible $(x, s, \psi, \alpha, \beta)$ attaining exact equality $\mathrm{Obj}(x) = \mathrm{DualObj}(\psi, \alpha)$ over $\R$.
+  \item \emph{Exact deterministic \textsc{Subset-Sum}, fixed-$\varepsilon$ \textsc{Partition}, and single-event $\infty\times$ integrality dichotomy:}
+  \begin{enumerate}[label=\textup{(\roman*)},leftmargin=*,itemsep=1pt]
+    \item \emph{\textsc{Subset-Sum} ($0 \le \varepsilon < \frac{1}{2M}$):} Given positive integers $w_1, \dots, w_n, T$ with $M = \sum_i w_i + T$, set $\lambda_0 = T/M$, $\theta_0 = 1$, and $\lambda_i = w_i/M$, $\theta_i = 0$ ($i \ge 1$). Then $\exists S \subseteq [n]$ with $\sum_{i \in S} w_i = T$ holds \emph{iff} there exists a deterministic predictor $\mathrm{pred} : \{0,\dots,n\} \to [0,1]$ achieving active mass $\ge 2T/M$ under $\ECE_1 \le \varepsilon$, $\VCDL \le \varepsilon$, $\CDL \le \varepsilon$, or $\DecCE(\cdot, \mathbf{1}_{p \ge 1/2}) \le \varepsilon$ (at $\tau = 1/2$), and equivalently under $\SCDL_{2k} \le \varepsilon$ ($k \ge 2$) at the shifted threshold $\tau = \frac{1}{2} + \frac{1}{2k}$.
+    \item \emph{Arbitrary fixed-$\varepsilon \in (0, 1/6)$ \textsc{Partition}:} Given positive integers $w_1, \dots, w_n$ summing to $2T$, set $\theta \equiv 0$, $\lambda^{(c)}_0 = 1 - 2c\varepsilon$, and $\lambda^{(c)}_i = c\varepsilon w_i / T$. Then $\exists S \subseteq [n]$ with $\sum_{i \in S} w_i = T$ holds \emph{iff} a deterministic predictor achieves active mass $\ge 2\varepsilon$ on $\lambda^{(2)}$ under $\ECE_1, \VCDL, \DecCE$ ($\tau = 1/2$) or $\SCDL_{2k}$ ($k \ge 2$, shifted $\tau = \frac{1}{2} + \frac{1}{2k}$), and \emph{iff} a deterministic predictor achieves active mass $\ge \varepsilon$ on $\lambda^{(1)}$ under exact factor-2 $\CDL$ ($\tau = 1/2$).
+    \item \emph{Two-sided single-event $\infty\times$ integrality gap:} On a single event $\theta_1 = 0, \lambda_1 = 1$ with $\varepsilon \in (0, 1/2)$, every deterministic predictor achieves active mass $V_{\mathrm{det}} = 0$, whereas the exact optimal randomized value ($V_{\mathrm{rand}}$, both universal upper bound and two-point attainment) is $2\varepsilon$ under $\ECE_1, \VCDL, \DecCE$ ($\tau = 1/2$) and shifted $\SCDL_{2k}$ ($\tau = \frac{1}{2} + \frac{1}{2k}$), $\varepsilon$ under exact $\CDL$ ($\tau = 1/2$), and $\min(1, \frac{2m\varepsilon}{m-2}) > 2\varepsilon$ under unshifted $\SCDL_m$ ($m = 2k \ge 4$, $\tau = 1/2$, $\varepsilon < \frac{1}{2} - \frac{1}{m}$).
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Separation from bit-complexity models]\label{rem:complexity}
+Lean~4 formalizes Theorem~\ref{thm:main4}(4c) and~(4d) over exact reals $\R$: $\LPSCDL$ has $O(m^2 + nm)$ variables and linear constraints with exact real strong duality, and~(4d-i)--(4d-ii) are exact logical equivalences ($\leftrightarrow$) with \textsc{Subset-Sum} and \textsc{Partition}. Polynomial-time LP solvability (via ellipsoid or interior-point methods on rational inputs) and NP-hardness of deterministic persuasive calibration (via Karp~\cite{karp1972}) follow as standard complexity-theoretic consequences outside the exact-real formalization.
+\end{remark}
+
+\begin{proof}
+\emph{Part~(4a).}
+At $m = 2$, $\SCFDL_{2,2} = 0$, while $\SCFDL_{2,0} \le \frac{1}{2}\sum_{j \le 0} \pi_j (2q_j - 1)_+ \le \frac{1}{2}$ and $\SCFDL_{2,1} \le \frac{1}{2}\sum_{j \le 1} \pi_j (2q_j - 2)_+ + \frac{1}{2}\sum_{j=2}^2 \pi_j (1 - 2q_j)_+ \le \frac{1}{2}$, so $\SCDL(\cD) \le \max(\SCDL_2(\cD), 1/2) = 1/2$. For $\varepsilon \in (0, 1/2]$, let $k \ge 1$ be minimal with $2^{-k} \le \varepsilon$. If $\SCDL_{2^k} \le \varepsilon$, then $\SCDL \le \max(\SCDL_{2^k}, 2^{-k}) \le \varepsilon$. Conversely, for every $j < k$, $2^{-j} > \varepsilon$, and for every $j \ge k$, repeated doubling monotonicity~(F3) gives $\SCDL_{2^j} \ge \SCDL_{2^k}$; hence $\max(\SCDL_{2^j}, 2^{-j}) \ge \min(\SCDL_{2^k}, 2^{-(k-1)})$ for all $j \ge 1$. Taking the infimum over $j \ge 1$ shows $\SCDL(\cD) \le \varepsilon \Rightarrow \SCDL_{2^k}(\cD) \le \varepsilon$.
+
+\emph{Part~(4b).}
+In $\cD_{\mathrm{before}}(K)$, the intervals $[q_r, p_r] = [\frac{1}{4} + \frac{2r}{4K}, \frac{1}{4} + \frac{2r+1}{4K}]$ are pairwise disjoint of width $\frac{1}{4K}$, each carrying weight $\frac{1}{K}$. Hence at any threshold $\mu \in [0, 1]$, at most one atom contributes to $\VCDL^{\pm}(\cD_{\mathrm{before}}, \mu)$, giving $\VCDL(\cD_{\mathrm{before}}) = \frac{1}{K}\cdot\frac{1}{4K} = \frac{1}{4K^2}$ exactly (attained at $\mu = p_0$). For $\cD_{\mathrm{after}}(K)$, $\VCDL(\cD_{\mathrm{after}}) = \ECE_1(\cD_{\mathrm{after}}) = \frac{1}{4K} = K\,\VCDL(\cD_{\mathrm{before}})$. On grid $m = 8K$, every prediction $p_r = \frac{2K + 4r + 2}{8K}$ lies strictly on the grid $G_{8K}$, and every conditional mean $q_r = \frac{2K + 4r}{8K}$ lags $p_r$ by $2$ grid units ($p_r - q_r = \frac{2}{8K}$). Hence at threshold index $i = 2K + 4r + 1$, only bin $j = 2K + 4r + 2$ contributes $\frac{1}{K}\cdot\frac{1}{8K} = \frac{1}{8K^2}$ (bounding $\SCFDL_{8K, i}$ across all $i$, so $\SCDL_{8K}(\cD_{\mathrm{before}}) = \frac{1}{8K^2}$), whereas $\cD_{\mathrm{after}}$ sits at $j = 4K$ with $q = \frac{4K - 2}{8K}$, yielding $\SCDL_{8K}(\cD_{\mathrm{after}}) = \frac{1}{8K} = K\,\SCDL_{8K}(\cD_{\mathrm{before}})$. Finally, by~(F2), $\CDL(\cD_{\mathrm{before}}) \le 2\,\VCDL(\cD_{\mathrm{before}}) = \frac{1}{2K^2}$ while $\CDL(\cD_{\mathrm{after}}) \ge 2\,\VCDL^-(\cD_{\mathrm{after}}, 1/2) = \frac{1}{2K} = K\cdot\frac{1}{2K^2} \ge K\,\CDL(\cD_{\mathrm{before}})$.
+
+\emph{Part~(4c).}
+Because $\SCFDL_{m,m} = 0$, the audit bound $\SCDL_m(\cD_x) \le \varepsilon$ holds iff
+\[
+  \frac{1}{m}\sum_{j=0}^{m} \max\bigl(0,\, \Delta_{i,j}(x)\bigr) \;\le\; \varepsilon \qquad (\forall i < m),
+\]
+where $\Delta_{i,j}(x) = \sum_e x_{e,j}(m\theta_e - (i+1))$ for $j \le i$ and $\sum_e x_{e,j}(i - m\theta_e)$ for $j > i$; introducing slack variables $s_{i,j} \ge \max(0, \Delta_{i,j}(x)/m)$ yields exact equivalence with $\LPSCDL$. Weak duality follows by multiplying the primal constraints by $(\psi_e, \alpha_i \ge 0, \beta_{i,j} \in [0, \alpha_i])$. For strong duality over $\R$, we first prove the pure algebraic Strong Farkas Lemma (\id{algebraic\_farkas\_\allowbreak strong}) by finite induction on the variable dimension $N$ via Fourier--Motzkin elimination (zero topology): if $Ax \le b$ is infeasible in $\R^N$, eliminating $x_0$ partitions rows into positive, negative, and zero coefficients of $x_0$, producing a nonnegative combination $y \ge 0$ with $y^\top A = 0$ and $y^\top b < 0$. Applying algebraic Farkas to the primal-dual optimality system $\{A z \le b, z \ge 0, A^\top y \ge c, y \ge 0, c^\top z \ge b^\top y\}$ (using both primal feasibility of the honest rounding channel and dual feasibility $\psi_e = \max_j u_j, \alpha = 0, \beta = 0$) yields exact attainment $\mathrm{Obj}(x) = \mathrm{DualObj}(\psi, \alpha)$ (\id{SCDLLP\allowbreak Duality.lean}, lines~463--1090).
+
+\emph{Part~(4d).}
+\emph{(i) \textsc{Subset-Sum}:} If $\sum_{i \in S} w_i = T$, assigning $\mathrm{pred}(0) = \tau$ and $\mathrm{pred}(i) = \tau$ for $i \in S$ (and $0$ otherwise) creates a single active bin of mass $2T/M$ with exact conditional mean $q = \frac{T/M}{2T/M} = \frac{1}{2}$ at $\tau = 1/2$ (zero error under $\ECE_1, \VCDL, \CDL, \DecCE$); for $\SCDL_{2k}$ ($k \ge 2$) at $\tau = \frac{1}{2} + \frac{1}{2k}$, $p = \frac{k+1}{2k}$ and $q = \frac{1}{2} = \frac{k}{2k}$ lag by exactly $1$ grid step, which lies in the dead zone $\SCDL_{2k} = 0 \le \varepsilon$. Conversely, suppose a deterministic predictor achieves active mass $\ge 2T/M$ under budget $\varepsilon < \frac{1}{2M}$. Event $e_0$ must be active (otherwise active mean is $0$ and any active mass $\ge 2T/M$ forces error $\ge \frac{1}{2}\cdot\frac{2T}{M} \ge \frac{1}{M} > \varepsilon$); let $S = \{i \in [n] : \mathrm{pred}(i) \ge \tau\}$ and $W = \sum_{i \in S} w_i$. Then $W \ge T$, and if $W \ge T + 1$, the total active outcome deficit is $\sum_{e \in \mathrm{Act}} \lambda_e(\tau - \theta_e) \ge \frac{W - T}{2M} \ge \frac{1}{2M} > \varepsilon$ under $\ECE_1, \VCDL, \CDL, \DecCE$ (and under $\SCDL_{2k}$ at $\tau = \frac{k+1}{2k}$, evaluating $\SCFDL_{2k, k}$ gives $\frac{1}{2k}(k \cdot \frac{T + W}{M} - 2k \cdot \frac{T}{M}) = \frac{W - T}{2M} \ge \frac{1}{2M} > \varepsilon$), contradiction. Hence $W = T$.
+
+\emph{(ii) Fixed-$\varepsilon$ \textsc{Partition}:} Because $\theta \equiv 0$ and $\lambda^{(c)}_0 = 1 - 2c\varepsilon > c\varepsilon$ (since $\varepsilon < 1/6$), event $0$ can never be active (else active mass $\ge \lambda^{(c)}_0$ forces error $\ge \frac{1}{2}\lambda^{(c)}_0 > \varepsilon$ for $c = 2$ and $\CDL \ge \lambda^{(1)}_0 > \varepsilon$ for $c = 1$). Let $S = \{i \in [n] : \mathrm{pred}(i) \ge \tau\}$. Active mass is $\frac{c\varepsilon}{T}\sum_{i \in S} w_i$. Achieving active mass $\ge c\varepsilon$ requires $\sum_{i \in S} w_i \ge T$, whereas the audit bound $\le \varepsilon$ caps active mass at $\le 2\varepsilon$ (for $\ECE_1, \VCDL, \DecCE$ at $\tau = 1/2$ and $\SCDL_{2k}$ at $\tau = \frac{k+1}{2k}$) and at $\le \varepsilon$ (for exact factor-2 $\CDL$ at $\tau = 1/2$, via $2\,\VCDL^-(1/2) \le \CDL$), forcing $\sum_{i \in S} w_i \le T$. Thus $\sum_{i \in S} w_i = T$ iff feasible.
+
+\emph{(iii) Single-event $\infty\times$ integrality gap:} For $n = 1, \lambda_1 = 1, \theta_1 = 0$, a deterministic predictor places mass $1$ at a single $p_1$; if $p_1 \ge \tau \ge 1/2$, error is $\ge 1/2 > \varepsilon$ (or $\ge \frac{m-2}{2m} > \varepsilon$ for unshifted $\SCDL_m$ when $\varepsilon < \frac{1}{2} - \frac{1}{m}$), forcing $V_{\mathrm{det}} = 0$. Randomized two-point predictors placing mass $V$ at $\tau$ and $1 - V$ at $0$ achieve the exact upper bounds $V = 2\varepsilon$ (linear/shifted $\SCDL_{2k}$), $V = \varepsilon$ ($\CDL$), and $V = \min(1, \frac{2m\varepsilon}{m-2})$ (unshifted $\SCDL_{2k}$, where $\SCFDL_{2k, k-1} = \frac{k-1}{2k}V = \frac{m-2}{2m}V$).
+\end{proof}
+
+\begin{theorem}[Constructive Rational Extremal and Non-Vacuity Witnesses $\mathrm{NV1}$--$\mathrm{NV5}$; \id{nvSuite}]\label{thm:nv}
+All five concrete rational witness regimes summarized in Table~\ref{tab:nv} hold in the Lean~4.36.0 kernel (independently cross-checked at zero error in \id{verify/}).
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Constructive rational extremal witnesses $\mathrm{NV1}$--$\mathrm{NV5}$ proved in \id{PersuasiveCal/\allowbreak Master.lean} (\id{nvSuite}).}
+\label{tab:nv}
+\small
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.07\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.53\textwidth} @{}}
+\toprule
+ID & Concrete Parameters & Kernel-Verified Exact Values \\
+\midrule
+$\mathrm{NV1}$ & $m = 8, d^\star = 3, L = 6$, $\tilde{f}^{\mathrm{shift}}_{8,3}$ & $d^\star(8) = 3$, $\SCDL_8 = \frac{1}{16}$, $\SCDL_{16} = \frac{3}{32}$, exact dyadic $\SCDL = \frac{3}{32} < \frac{1}{8}$ \\
+$\mathrm{NV2}$ & $m = 64, L = 55$; $(\tau_1,\tau_2;\thbar) = (\frac{1}{3},\frac{2}{3};\frac{1}{2})$ & $d^\star(64) = 10$, $\Delta V(\cD_{\mathrm{dec}}) = \frac{16}{55} > \frac{1}{4}$; closed $\pi_{01}^\star = \frac{1}{4}$, strict-interior $\pi_{01} = \frac{1}{16}$ \\
+$\mathrm{NV3}$ & $(\thbar, \tau, \gamma) = (\frac{1}{3}, \frac{2}{3}, 1)$ & Honest $V = 0$ at $\varepsilon = \frac{1}{6}$, strategic $V = \frac{1}{2}$ ($R_{\mathrm{strat}} = R_0$); total blackout $V = 0$ at $\varepsilon = \frac{1}{5}$ \\
+$\mathrm{NV4}$ & $n = 5$, $m = 4$, $\lambda \equiv \frac{1}{5}$, $\theta_e = u_e = \frac{e}{4}$, $\varepsilon = \frac{1}{4}$ & $\LPSCDL = 1 > \frac{3}{4} = \LPECE$ with exact primal-dual witness ($\rho_{\mathrm{opt}} = 0$) \\
+$\mathrm{NV5}$ & $w_{\mathrm{no}} = [2,2,2], T = 3, m = 4$; $\varepsilon = \frac{1}{10}$ & Unshifted $\tau = \frac{1}{2}$ dead-zone trap ($\SCDL_4 = 0$, mass $\frac{7}{9}$) vs.\ shifted $\tau = \frac{3}{4}$ exact rejection; \textsc{Partition} YES $[2,3,5]$ vs.\ NO $[1,3,6]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Each entry is discharged directly by exact rational substitution and arithmetic in \id{ShiftExplosion.lean} ($\mathrm{NV1}$), \id{MultiReceiverDecCal.lean} ($\mathrm{NV2}$), \id{SkepticalBlackout.lean} ($\mathrm{NV3}$), and \id{SCDLLPDuality.lean} ($\mathrm{NV4}$--$\mathrm{NV5}$); in particular, for $\mathrm{NV4}$, sending all mass to $j = 4$ ($x_{e,4} = 1/5$, $s_{3,4} = 1/4$) achieves $\mathrm{Obj} = 1$ with dual $(\psi_e = 1, \alpha = 0, \beta = 0)$ and $\rho_4 = 0$, while $\ECE_1 \le 1/4$ caps $\bar{p} \le \thbar + 1/4 = 3/4$. (A binding interior dual witness at $m = 4, \varepsilon = 1/8$ with $\alpha_2 = 2, \beta_{2,3} = \beta_{2,4} = 2$ and primal = dual = $1/4$ is additionally checked in \id{verify/checks.py}.) For $\mathrm{NV5}$, $\mathrm{pred} = (1/2, 1/2, 1/2, 0)$ yields $\SCDL_4 = 0$ and active mass $7/9 \ge 2/3$ at unshifted $\tau = 1/2$, whereas no predictor achieves $\SCDL_4 \le 0$ and mass $\ge 2/3$ at shifted $\tau = 3/4$.
+\end{proof}
+
+\section{Formal Verification, Scope, and Preserved Open Boundaries}\label{sec:formal}
+
+\paragraph{Lean~4.36.0 + Mathlib4 architecture and audit trail.}
+Every definition and theorem in Sections~\ref{sec:foundation}--\ref{sec:main4} is machine-checked in Lean~4.36.0 against pinned Mathlib4 \id{v4.36.0} (commit \id{fc4f59e577feb1a4\allowbreak 956671bc04ac18aaaf8cd842}) across eight acyclic Lean~4.36 \id{module}-header declaration modules plus a 21-line thin root barrel \id{PersuasiveCal.lean} (10,006 total lines, 153 source theorems, zero \id{sorry}, no custom axioms---standard Lean axioms $\{\id{propext}, \id{Classical.choice}, \id{Quot.sound}\}$ only---zero \id{native\_decide}, zero \id{maxHeartbeats} overrides, and zero compiler warnings). All mathematical definitions and top-level \id{: Prop} specifications are isolated in the single proof-free file \id{PersuasiveCal/\allowbreak Statement.lean} (803 lines, 48,933 bytes, SHA-256 \id{14d2a80bf2c10608\allowbreak 31274495fa86941a\allowbreak 1140f55751828ca9\allowbreak 9a8576016c1dafa4}, six explicit Mathlib-only imports, zero user theorems), paired with \id{REVIEW\_GUIDE.md} for line-by-line human specification inspection. Automated fail-closed checks comprise \id{scripts/\allowbreak check\_axioms.lean} (Tier~0 standalone \id{.olean} isolation of \id{PersuasiveCal.\allowbreak Statement}, Tier~1a/1b computability and safety across all 64 exported definitions, Tier~2 across 77 principal theorems spanning all seven proof modules, and Tier~3 extended source guard banning \id{unsafe}, \id{implemented\_by}, \id{extern}, \id{csimp}, \id{partial}, \id{initialize}, \id{run\_cmd}, \id{IO.}, \id{Lean.Elab}, \id{opaque}, \id{macro}, and \id{syntax} across all 10 non-exempt \id{.lean} files), machine-checked \id{scripts/\allowbreak specification\_checks.lean} (zero \id{IO.}), and required sequential \id{lake env leanchecker -v} kernel replay across all eight declaration modules.
+
+\paragraph{Standalone pure-stdlib Zero-Float Python verification and exploratory solver disclosure.}
+The companion verifier in \id{verify/} (\id{verify\_persuasive\_cal.py}, \id{primitives.py}, \id{checks.py}, and \id{test\_verify.py}; 7 pytest tests) uses 100\% Python~3.10+ standard library only under strict Zero-Float exact arithmetic (\id{fractions.Fraction} and arbitrary-precision integers, \id{max\_abs\_error = "0"}, zero float literals, zero numeric true-division operators; \id{pytest} is solely the optional test runner). During preliminary hypothesis discovery (not shipped as proof evidence), exploratory exact rational LP and Farkas scripts were used solely for candidate-parameter search prior to exact verification.
+
+\paragraph{Transparent specification conventions.}
+As detailed in \id{REVIEW\_GUIDE.md} Section~5: (i)~clause~(4b) proves exact $K\times$ amplification for $\VCDL$ and $\SCDL_{8K}$ and $\ge K\times$ for $\CDL$; (ii)~clause~(3b-II) proves strict welfare degradation $R_{\mathrm{strat}} < R_0$ for $\gamma \in (1-\tau, 1)$ and exact boundary equality $R_{\mathrm{strat}} = R_0$ at $\gamma = 1$; (iii)~honest hypothesis $\forall k, p_k = q_k$ applies losslessly to zero-mass atoms; (iv)~$\mathrm{NV4}$ witnesses a non-binding extreme dual while binding interior duals are covered universally by~(4c) and explicitly verified at $\varepsilon = 1/8$ in \id{verify/checks.py}; (v)~Remark~\ref{rem:complexity} separates exact-real LP duality and logical equivalences from bit-complexity models; and (vi)~zero-mass conditional means are safely totalized without affecting mass-weighted sums.
+
+\paragraph{AI-assistance and methodology disclosure.}
+In the spirit of full scientific transparency, proof exploration, exact Python verification coding, Lean~4 formalization, and manuscript drafting were predominantly AI-assisted using Google Antigravity under the author's direction. The human author directed problem selection, model minimalism and canonical-anchor fidelity, soundness constraints, line-by-line auditing of \id{PersuasiveCal/Statement.lean} against rendered PDFs of Anchors~A1--A3, prior-art attribution separating classical foundations, and explicit preservation of all scope and open-problem boundaries.
+
+\paragraph{Preserved open boundaries.}
+Five questions remain explicitly open and unproved:
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item Continuous or uncountable state and prediction spaces with infinite-dimensional measure-theoretic optimal transport under $\CDL$ and $\SCDL$.
+  \item Multi-class or high-dimensional ($d \ge 2$) generalizations of $\SCDL$ and $\CDL$ beyond binary outcomes.
+  \item Exact polynomial-time computability of optimal unrounded ($m = \infty$, exact $\CDL$) persuasive calibration for general $n$-event, $K$-action instances.
+  \item Finite-sample empirical estimation and online adversarial sequential persuasion under $\SCDL$ audits (combining Anchor~A2 Theorem~7.1 with strategic persuasion).
+  \item General $K \ge 3$-action multi-message games with $\gamma$-Hurwicz skeptical receivers and global prior-aware ambiguity sets (beyond the local audit-compatible conditional-mean interval analyzed in Main Theorem~\ref{thm:main3}).
+\end{enumerate}
+
+\begin{thebibliography}{99}\small
+
+\bibitem{bairaktari2026}
+K.~Bairaktari, L.~Hu, H.~L.~Nguyen, and J.~Ullman.
+Testable and actionable calibration for full swap regret.
+\emph{Advances in Neural Information Processing Systems (NeurIPS)}, Oral, 2026.
+arXiv:2605.17749v2.
+
+\bibitem{blackwell1953}
+D.~Blackwell.
+Equivalent comparisons of experiments.
+\emph{The Annals of Mathematical Statistics}, 24(2):265--272, 1953.
+
+\bibitem{blasiok2023}
+J.~B{\l}asiok, P.~Gopalan, L.~Hu, and P.~Nakkiran.
+A unifying theory of distance from calibration.
+In \emph{Proceedings of the 55th Annual ACM Symposium on Theory of Computing (STOC)}, pages 1727--1740, 2023.
+arXiv:2211.12600.
+
+\bibitem{brier1950}
+G.~W.~Brier.
+Verification of forecasts expressed in terms of probability.
+\emph{Monthly Weather Review}, 78(1):1--3, 1950.
+
+\bibitem{chen2026}
+Y.~Chen.
+Bayesian persuasion with CVaR preferences.
+arXiv:2605.12094v1, 2026.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich.
+The Lean~4 theorem prover and programming language.
+In \emph{Automated Deduction -- CADE~28}, pages 625--635. Springer, 2021.
+
+\bibitem{farkas1902}
+J.~Farkas.
+Theorie der einfachen Ungleichungen.
+\emph{Journal f{\"u}r die reine und angewandte Mathematik}, 124:1--27, 1902.
+
+\bibitem{feng2025}
+Y.~Feng and W.~Tang.
+Persuasive calibration.
+arXiv:2504.03211v1, 2025.
+
+\bibitem{foster1997}
+D.~P.~Foster and R.~V.~Vohra.
+Calibrated learning and correlated equilibrium.
+\emph{Games and Economic Behavior}, 21(1--2):40--55, 1997.
+
+\bibitem{foster1998}
+D.~P.~Foster and R.~V.~Vohra.
+Asymptotic calibration.
+\emph{Biometrika}, 85(2):379--390, 1998.
+
+\bibitem{foster2026}
+D.~P.~Foster and S.~Hart.
+Proper calibeating.
+arXiv:2605.26703v3, 2026.
+
+\bibitem{ghirardato2004}
+P.~Ghirardato, F.~Maccheroni, and M.~Marinacci.
+Differentiating ambiguity and ambiguity attitude.
+\emph{Journal of Economic Theory}, 118(2):133--173, 2004.
+
+\bibitem{gilboa1989}
+I.~Gilboa and D.~Schmeidler.
+Maxmin expected utility with non-unique prior.
+\emph{Journal of Mathematical Economics}, 18(2):141--153, 1989.
+
+\bibitem{gneiting2007}
+T.~Gneiting and A.~E.~Raftery.
+Strictly proper scoring rules, prediction, and estimation.
+\emph{Journal of the American Statistical Association}, 102(477):359--378, 2007.
+
+\bibitem{hu2024}
+L.~Hu and Y.~Wu.
+Predict to minimize swap regret for all payoff-bounded tasks.
+In \emph{Proceedings of the 65th Annual IEEE Symposium on Foundations of Computer Science (FOCS)}, 2024.
+arXiv:2404.13503.
+
+\bibitem{jia2026}
+S.~Jia, K.~Wang, and R.~Xu.
+Persuasion by parts.
+arXiv:2611.02845v1, 2026.
+
+\bibitem{kamenica2011}
+E.~Kamenica and M.~Gentzkow.
+Bayesian persuasion.
+\emph{American Economic Review}, 101(6):2590--2615, 2011.
+
+\bibitem{karp1972}
+R.~M.~Karp.
+Reducibility among combinatorial problems.
+In \emph{Complexity of Computer Computations}, pages 85--103. Plenum Press, 1972.
+
+\bibitem{lee2026f1}
+Y.-J.~Lee.
+Audited multi-task delegation contracts: Lean~4 formalization and exact phase transitions.
+Zenodo Concept DOI \url{https://doi.org/10.5281/zenodo.25028336}, 2026.
+
+\bibitem{lee2026f2}
+Y.-J.~Lee.
+Fault-tolerant scalable oversight and debate under imperfect judges.
+Zenodo Concept DOI \url{https://doi.org/10.5281/zenodo.25069274}, 2026.
+
+\bibitem{lee2026f3}
+Y.-J.~Lee.
+Refresh-scheduled and chain-of-thought Transformer expressivity and verification bounds.
+Zenodo Concept DOI \url{https://doi.org/10.5281/zenodo.25143843}, 2026.
+
+\bibitem{lee2026f4}
+Y.-J.~Lee.
+Certifiable black-box selective evaluation under evaluator mismatch and test-set contamination.
+Zenodo Concept DOI \url{https://doi.org/10.5281/zenodo.25205775}, 2026.
+
+\bibitem{lee2026f5}
+Y.-J.~Lee.
+Auditable collusion-resistant delegated authorization: imperfect-transfer cones, non-convex staking phase transitions, and mediated-equilibrium separation.
+Zenodo Concept DOI \url{https://doi.org/10.5281/zenodo.25260758}, 2026.
+
+\bibitem{mathlib2020}
+The mathlib Community.
+The Lean mathematical library.
+In \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP)}, pages 367--381, 2020.
+
+\bibitem{nalisnick2026}
+E.~Nalisnick, C.~Zhang, S.~Qian, and Y.~Wang.
+Calibration for cooperative human--AI teaming.
+\emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2026.
+arXiv:2606.10906v2.
+
+\bibitem{schervish1989}
+M.~J.~Schervish.
+A general method for comparing probability assessors.
+\emph{The Annals of Statistics}, 17(4):1856--1879, 1989.
+
+\bibitem{schrijver1986}
+A.~Schrijver.
+\emph{Theory of Linear and Integer Programming}.
+John Wiley \& Sons, 1986.
+
+\bibitem{tang2025}
+J.~Tang, J.~Zhang, F.~Fang, and Z.~S.~Wu.
+Persuasive prediction via decision calibration.
+arXiv:2505.16141v1, 2025.
+
+\bibitem{yachbes2026}
+E.~Yachbes and {\'E}.~Tardos.
+Receiver welfare in Bayesian persuasion.
+\emph{ACM Conference on Economics and Computation (EC)}, Poster, 2026.
+arXiv:2606.22226v1.
+
+\bibitem{zhang2026}
+S.~Zhang and X.~Li.
+Bayesian persuasion with partial commitment and opaque calibration samples.
+arXiv:2608.20766v1, 2026.
+
+\end{thebibliography}
+
+\end{document}
