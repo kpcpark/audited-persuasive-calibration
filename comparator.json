@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PersuasiveCal.scfdl_sum_eq_phiWeighted",
+    "PersuasiveCal.phiM_quadratic_sandwich",
+    "PersuasiveCal.distCal_scdl_sharpening",
+    "PersuasiveCal.mainTheorem1c_holds",
+    "PersuasiveCal.mainTheorem2b_i_holds",
+    "PersuasiveCal.mainTheorem2b_ii_holds",
+    "PersuasiveCal.mainTheorem3",
+    "PersuasiveCal.mainTheorem4a_holds",
+    "PersuasiveCal.mainTheorem4c_holds"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

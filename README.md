@@ -16,8 +16,9 @@ Formally verified in **Lean 4.36.0 + Mathlib4** (`9,985` lines across `8` strict
 - **Zenodo Archive (Concept DOI, all versions):** [`10.5281/zenodo.25409563`](https://doi.org/10.5281/zenodo.25409563)
 - **Zenodo Version DOI (`v1.0.0`):** [`10.5281/zenodo.25409564`](https://doi.org/10.5281/zenodo.25409564)
 - **Repository:** [`kpcpark/audited-persuasive-calibration`](https://github.com/kpcpark/audited-persuasive-calibration)
-- **Manuscript:** [`paper/Main.pdf`](paper/Main.pdf) ([`paper/Main.tex`](paper/Main.tex))
+- **Manuscript:** [`paper/Main.pdf`](paper/Main.pdf) ([`paper/Main.tex`](paper/Main.tex); on this `palomar` branch, archival `v1.0.0` `paper/Main.pdf` is preserved unchanged while minor scope clarifications are applied in `paper/Main.tex`, `formalization.yaml`, `README.md`, and `REVIEW_GUIDE.md`)
 - **Proof-free specification & audit map:** [`PersuasiveCal/Statement.lean`](PersuasiveCal/Statement.lean) · [`REVIEW_GUIDE.md`](REVIEW_GUIDE.md)
+- **Palomar Challenge/Solution pair (`palomar` branch):** [`Challenge.lean`](Challenge.lean) · [`Solution.lean`](Solution.lean) · [`comparator.json`](comparator.json) *(curates nine pure standalone original theorems across Main Theorems 1–4; outside `comparator.json`, `PersuasiveCal/` also contains `FoundationSpec`, remaining extensions, and witnesses `NV1`–`NV5`)*
 - **Formalization metadata:** [`formalization.yaml`](formalization.yaml)
 
 ---

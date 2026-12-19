@@ -2,7 +2,7 @@
 version: "v0.4"
 project:
   name: "audited-persuasive-calibration"
-  description: "Standalone original theory and Lean 4.36.0 + Mathlib4 formalization of Audited Persuasive Calibration, conservatively unifying and extending Feng-Tang (arXiv:2504.03211v1, directly addressing Section 1.2 skeptical receivers and Section 1.3 beyond-ECE and deterministic predictors), Bairaktari-Hu-Nguyen-Ullman (NeurIPS 2026 Oral, arXiv:2605.17749v2), and Tang-Zhang-Fang-Wu (arXiv:2505.16141v1) via three free parameters (epsilon, m, gamma): exact finite discrete SCDL_m hinge-sum identity and quadratic sandwich yielding the explicit-constant 2-step coupling bound DistCal(D) <= sqrt(2*SCDL(D)) + (3/2)*SCDL(D) sharpening A2 Thm. 6.1, domain-guarded uniform shift manipulation explosion with d = 1 dead zone and same-instance strict 3-way separation ECE_1 < CDL < SCDL (all dyadic m >= 8), and quantitative sqrt(1 - rho) structural inversion of A1 Thm. 3.1(1); single-instance 4-way audit hierarchy ECE_1 < CDL < SCDL < DecCE (all dyadic m >= 64), tight Omega(K*epsilon) linear swap-regret and receiver welfare collapse below R_0, and sharp (N, d) dichotomy for A3 Lem. 4.2 at exact DecCE = 0 (universal d = 1 convex-fiber equivalence for all N >= 1 vs. exact closed-form N = 2, d = 2 supremum pi_01* > 0 via two 7-term dual identities, closed-cell mediated attainment, strict unattainability under any unmediated deterministic best-response rule, and strict-interior open-quadrant approximation); global K = 1 optimality and ECE_1 = VCDL collapse for gamma-Hurwicz skeptical receivers across general finite mean-theta_bar priors, complete 3-regime (epsilon, gamma) phase diagram (including Regime I honest plateau), discontinuous epistemic blackout cliff, and Skepticism-Forced Inflation Paradox (1/tau survival window at gamma = 1, strict receiver welfare degradation R_strat < R_0 for gamma in (1 - tau, 1) and exact boundary equality R_strat = R_0 at gamma = 1); exact dyadic collapse of verbatim A2 SCDL, fixed-threshold tau = 1/4 revelation-principle failure of A1 Lem. 5.2 (exact Kx amplification under VCDL and SCDL_{8K} and at least Kx under CDL), exact O(m^2 + nm)-size perspective LP (LP-SCDL) over R with algebraic Fourier-Motzkin Farkas strong duality, exact logical equivalences with deterministic SUBSET-SUM and fixed-epsilon PARTITION across all five metrics (with shifted tau = 1/2 + 1/m eliminating the SCDL_m dead-zone trap), single-event infinity-factor integrality gap, and five kernel-verified non-vacuity witnesses NV1-NV5."
+  description: "Standalone original theory and Lean 4.36.0 + Mathlib4 formalization of Audited Persuasive Calibration over finite-support discrete calibration distributions and exact real arithmetic R with three free parameters (epsilon, m, gamma). The nine standalone original theorems verified in comparator.json establish: (1) an exact finite discrete SCDL_m hinge-sum identity, pointwise quadratic sandwich, explicit-constant finite-coupling bound DistCal(D) <= sqrt(2 * SCDL(D)) + (3/2) * SCDL(D), and quantitative sqrt(1 - rho) structural inversion across VCDL, CDL, and SCDL_m; (2) a sharp (N, d) dichotomy at exact DecCE = 0, proving universal d = 1 equivalence to perfect calibration for all N >= 1 convex-fiber receivers versus an exact closed-form N = 2, d = 2 breakdown supremum pi_01* > 0 that is attained under closed-cell/mediated tie-breaking, strictly unattained (< pi_01*) under any unmediated deterministic best-response rule, and approached within arbitrary delta > 0 in the strict interior; (3) the complete three-regime (epsilon, gamma) phase diagram for binary-action gamma-Hurwicz skeptical receivers, including the honest-blackout vs. strategic-survival inflation paradox (exact 1/tau survival window at gamma = 1), receiver welfare impact (strict degradation R_strat < R_0 for gamma in (1 - tau, 1) and boundary equality R_strat = R_0 at gamma = 1), and discontinuous epistemic blackout cliff; and (4) exact dyadic collapse of SCDL together with exact feasibility equivalence and algebraic Farkas strong duality over R for the O(m^2 + n m)-size perspective linear program LP-SCDL. Outside comparator.json, the full repository (PersuasiveCal/) also contains classical and canonical-anchor baseline recovery checks (FoundationSpec), uniform-shift/four-way/clustered-threshold/K-times revelation/deterministic SUBSET-SUM and PARTITION theorems, and five concrete rational witnesses NV1-NV5."
   authors: ["Yoon-Jong Lee"]
   responsible_maintainers: ["Yoon-Jong Lee"]
   license: "MIT"
@@ -12,7 +12,7 @@ sources:
     id: "doi:10.5281/zenodo.25409564"
     type: "original-proof"
     relationship: "other"
-    note: "Standalone original manuscript (paper/Main.tex) and Lean 4.36.0 + Mathlib4 formalization; archival Zenodo release v1.0.0 (Version DOI: 10.5281/zenodo.25409564; Concept DOI: 10.5281/zenodo.25409563; GitHub tag v1.0.0 at https://github.com/kpcpark/audited-persuasive-calibration/releases/tag/v1.0.0). All headline theorem specifications are isolated in proof-free PersuasiveCal/Statement.lean (803 lines, 48,933 bytes, 6 explicit public Mathlib-only imports, SHA-256 14d2a80bf2c1060831274495fa86941a1140f55751828ca99a8576016c1dafa4) and proved verbatim in PersuasiveCal/Master.lean."
+    note: "Standalone original manuscript (paper/Main.tex) and Lean 4.36.0 + Mathlib4 formalization; archival Zenodo release v1.0.0 (Version DOI: 10.5281/zenodo.25409564; Concept DOI: 10.5281/zenodo.25409563; GitHub tag v1.0.0 at https://github.com/kpcpark/audited-persuasive-calibration/releases/tag/v1.0.0). On this palomar branch, Challenge.lean/Solution.lean/comparator.json curate nine pure standalone original theorems while preserving archival v1.0.0 paper/Main.pdf unchanged and applying minor scope clarifications in paper/Main.tex, formalization.yaml, README.md, and REVIEW_GUIDE.md with zero edits to PersuasiveCal/. All full-repository specifications remain isolated in unmodified proof-free PersuasiveCal/Statement.lean (803 lines, 48,933 bytes, 6 explicit public Mathlib-only imports, SHA-256 14d2a80bf2c1060831274495fa86941a1140f55751828ca99a8576016c1dafa4)."
     license: "MIT"
   - title: "Persuasive Calibration"
     authors: ["Yiding Feng", "Wei Tang"]
@@ -20,7 +20,7 @@ sources:
     type: "paper"
     location: "Sections 1.2-1.3, Definition 2.2, Theorem 3.1, Example 3.2, Proposition 3.3, Theorem 5.1, and Lemma 5.2"
     relationship: "background"
-    note: "Canonical Anchor A1 studying persuasive calibration under ECE_t audits and explicitly leaving beyond-ECE actionable metrics, audit-aware skeptical receivers (Section 1.2), and deterministic predictors (Section 1.3) open. Our work recovers A1 Example 3.2 in FoundationSpec_Prop and addresses these questions in Main Theorems 1, 3, and 4."
+    note: "Canonical Anchor A1 introducing persuasive calibration under ECE_t audits and raising beyond-ECE metrics, audit-aware skeptical receivers (Section 1.2), and deterministic predictors (Section 1.3) as open directions. Motivates our new sqrt(1 - rho) structural inversion (mainTheorem1c_holds) and binary-action gamma-Hurwicz skeptical phase diagram (mainTheorem3); outside comparator.json, PersuasiveCal/Foundation.lean also checks A1 Example 3.2 recovery."
     author_endorsement: "not-contacted"
   - title: "Testable and Actionable Calibration for Full Swap Regret"
     authors: ["Konstantina Bairaktari", "Lunjia Hu", "Huy L. Nguyen", "Jonathan Ullman"]
@@ -28,7 +28,7 @@ sources:
     type: "paper"
     location: "NeurIPS 2026 Oral, Definitions 1.1, 2.1-2.4, 3.1, 4.1, Lemmas 2.1-2.2, 3.2-3.4, Theorems 4.2, 6.1, and 7.1"
     relationship: "other"
-    note: "Canonical Anchor A2 introducing Soft-Binned Calibration Decision Loss (SCDL_m and dyadic SCDL) for passive evaluation of a fixed predictor. Our work recovers A2 Lemmas 2.1-2.2, 3.2, 3.4 and Theorem 4.2 verbatim in FoundationSpec_Prop, sharpens Theorem 6.1 with explicit constants via a discrete hinge-sum identity and 2-step finite coupling (Main Theorem 1a), proves strategic uniform-shift manipulation separation (Main Theorem 1b), and establishes exact dyadic collapse and LP-SCDL strong duality (Main Theorem 4a, 4c)."
+    note: "Canonical Anchor A2 defining Soft-Binned Calibration Decision Loss (SCDL_m and dyadic SCDL) for passive evaluation of a fixed predictor. Provides the background SCDL_m/SCDL definitions used by our new discrete hinge-sum identity, quadratic sandwich, explicit-constant DistCal tightening (distCal_scdl_sharpening), exact dyadic collapse (mainTheorem4a_holds), and perspective LP-SCDL strong duality (mainTheorem4c_holds); outside comparator.json, PersuasiveCal/Foundation.lean and HingeIntegral.lean also check A2 baseline lemmas."
     author_endorsement: "not-contacted"
   - title: "Persuasive Prediction via Decision Calibration"
     authors: ["Jingwu Tang", "Jiahao Zhang", "Fei Fang", "Zhiwei Steven Wu"]
@@ -36,7 +36,7 @@ sources:
     type: "paper"
     location: "Definitions 2.1-2.3, Theorem 2.1, Theorem 3.1, Lemmas 4.1-4.2, and Theorem 4.1"
     relationship: "other"
-    note: "Canonical Anchor A3 introducing multi-receiver decision-calibrated persuasive prediction (DecCE), proving 2L|A|epsilon swap regret (Theorem 2.1) and N = 1, gamma = 0 BayesOPT equivalence (Lemma 4.2, Theorem 4.1). Our work recovers Theorem 2.1 in FoundationSpec_Prop and proves single-instance 4-way separation, matching Omega(K*epsilon) welfare loss, and the sharp (N, d) dichotomy for Lemma 4.2 at exact DecCE = 0 (Main Theorem 2)."
+    note: "Canonical Anchor A3 defining multi-receiver decision calibration error (DecCE) and studying single-receiver N = 1 equivalence at DecCE = 0 (Lemma 4.2). Provides the background DecCE definition for our new universal d = 1 convex-fiber equivalence across all N >= 1 (mainTheorem2b_i_holds) and sharp N = 2, d = 2 breakdown supremum pi_01* > 0 (mainTheorem2b_ii_holds); outside comparator.json, PersuasiveCal/Foundation.lean also checks A3 Theorem 2.1."
     author_endorsement: "not-contacted"
   - title: "Bayesian Persuasion"
     authors: ["Emir Kamenica", "Matthew Gentzkow"]
@@ -44,42 +44,56 @@ sources:
     type: "paper"
     location: "American Economic Review 101(6), pp. 2590-2615 (2011)"
     relationship: "background"
-    note: "Classical Bayesian persuasion baseline recovered at epsilon = 0 in FoundationSpec_Prop (F4)."
+    note: "Classical Bayesian persuasion baseline at epsilon = 0 (checked outside comparator.json in PersuasiveCal/Foundation.lean)."
   - title: "A General Method for Comparing Probability Assessors"
     authors: ["Mark J. Schervish"]
     id: "doi:10.1214/aos/1176347398"
     type: "paper"
     location: "The Annals of Statistics 17(4), pp. 1856-1879 (1989)"
     relationship: "background"
-    note: "Classical elementary-score Brier integral identity formalized in piecewise-linear finite form in FoundationSpec_Prop (F1)."
+    note: "Classical elementary-score Brier integral decomposition (piecewise-linear finite form checked outside comparator.json in PersuasiveCal/Foundation.lean)."
   - title: "A Unifying Theory of Distance from Calibration"
     authors: ["Jaroslaw Blasiok", "Parikshit Gopalan", "Lunjia Hu", "Preetum Nakkiran"]
     id: "arXiv:2211.12600"
     type: "paper"
     location: "STOC 2023 (DistCal distance to calibration)"
     relationship: "background"
-    note: "Classical distance-to-calibration metric DistCal formalized via finite-support couplings in PersuasiveCal/Statement.lean and bounded with explicit constants in Main Theorem 1(a)."
+    note: "Classical lower distance-to-calibration metric DistCal instantiated via finite-support couplings and bounded with explicit constants in distCal_scdl_sharpening."
   - title: "Predict to Minimize Swap Regret for All Payoff-Bounded Tasks"
     authors: ["Lunjia Hu", "Yifan Wu"]
     id: "arXiv:2404.13503"
     type: "paper"
     location: "FOCS 2024 (Calibration Decision Loss CDL and VCDL)"
     relationship: "background"
-    note: "Introduces Calibration Decision Loss (CDL) and V-shaped Calibration Decision Loss (VCDL), recovered in FoundationSpec_Prop (F2) and analyzed under strategic manipulation in Main Theorems 1, 2, and 4."
+    note: "Introduces Calibration Decision Loss (CDL) and V-shaped Calibration Decision Loss (VCDL) used in mainTheorem1c_holds and mainTheorem3."
   - title: "Differentiating Ambiguity and Ambiguity Attitude"
     authors: ["Paolo Ghirardato", "Fabio Maccheroni", "Massimo Marinacci"]
     id: "doi:10.1016/j.jet.2003.12.004"
     type: "paper"
     location: "Journal of Economic Theory 118(2), pp. 133-173 (2004)"
     relationship: "background"
-    note: "Classical alpha-maxmin / gamma-Hurwicz ambiguity-aversion preference model instantiated in Main Theorem 3 alongside Gilboa-Schmeidler (1989) maximin at gamma = 1."
+    note: "Classical alpha-maxmin / gamma-Hurwicz ambiguity-aversion preference model instantiated for binary-action skeptical receivers in mainTheorem3."
+  - title: "Maxmin Expected Utility with Non-Unique Prior"
+    authors: ["Itzhak Gilboa", "David Schmeidler"]
+    id: "doi:10.1016/0304-4068(89)90018-9"
+    type: "paper"
+    location: "Journal of Mathematical Economics 18(2), pp. 141-153 (1989)"
+    relationship: "background"
+    note: "Classical worst-case maximin ambiguity-aversion boundary instantiated at gamma = 1 in mainTheorem3."
+  - title: "Theorie der einfachen Ungleichungen"
+    authors: ["Julius Farkas"]
+    id: "doi:10.1515/crll.1902.124.1"
+    type: "paper"
+    location: "Journal fur die reine und angewandte Mathematik 124, pp. 1-27 (1902)"
+    relationship: "background"
+    note: "Classical linear-inequality duality principle proved algebraically via finite Fourier-Motzkin elimination inside PersuasiveCal/SCDLLPDuality.lean to establish mainTheorem4c_holds."
   - title: "Reducibility among Combinatorial Problems"
     authors: ["Richard M. Karp"]
     id: "doi:10.1007/978-1-4684-2001-2_9"
     type: "paper"
     location: "Complexity of Computer Computations, pp. 85-103 (1972)"
     relationship: "background"
-    note: "Classical NP-complete SUBSET-SUM and PARTITION problems used as exact logical equivalence targets in Main Theorem 4(d)."
+    note: "Classical NP-complete SUBSET-SUM and PARTITION problems used as exact logical equivalence targets outside comparator.json in Main Theorem 4(d) (PersuasiveCal/SCDLLPDuality.lean)."
 related_formalizations:
   - id: "doi:10.5281/zenodo.25028336"
     relationship: "independent"
@@ -100,49 +114,54 @@ classification:
   arxiv: ["cs.GT", "cs.LG", "cs.CC", "econ.TH"]
   msc2020: ["91A27", "91A28", "68Q32", "90C05", "68Q17"]
 status:
-  scope: "Complete proof of all six top-level specifications and master theorems in PersuasiveCal/Statement.lean (pinned Lean 4.36.0 + Mathlib4 v4.36.0 rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842, 8 acyclic Lean 4.36 module-header declaration modules + 21-line thin root barrel = 10,006 lines, 153 source theorems, 0 sorry, no custom axioms [standard Lean axioms only], verified by scripts/check_axioms.lean, scripts/specification_checks.lean, and sequential lake env leanchecker -v)."
+  scope: "Complete proof of all nine curated standalone original target theorems in Challenge.lean/comparator.json (and full 8-module PersuasiveCal/ development = 10,006 lines, 153 source theorems, pinned Lean 4.36.0 + Mathlib4 v4.36.0 rev fc4f59e577feb1a4956671bc04ac18aaaf8cd842, 0 sorry, no custom axioms [standard Lean axioms only], verified by scripts/check_axioms.lean, scripts/specification_checks.lean, sequential lake env leanchecker -v, and Palomar Challenge/Solution Comparator diff)."
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
   main_results:
-    - declaration: "PersuasiveCal.foundationSpec"
-      file: "PersuasiveCal/Master.lean"
-      specification: "PersuasiveCal.FoundationSpec_Prop (PersuasiveCal/Statement.lean)"
+    - declaration: "PersuasiveCal.scfdl_sum_eq_phiWeighted"
+      file: "PersuasiveCal/HingeIntegral.lean"
+      specification: "Exact finite discrete SCDL_m hinge-sum identity (Challenge.lean)"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
-    - declaration: "PersuasiveCal.mainTheorem1"
-      file: "PersuasiveCal/Master.lean"
-      specification: "PersuasiveCal.MainTheorem1_Prop (PersuasiveCal/Statement.lean)"
+    - declaration: "PersuasiveCal.phiM_quadratic_sandwich"
+      file: "PersuasiveCal/HingeIntegral.lean"
+      specification: "Pointwise exact quadratic sandwich for the discrete hinge kernel phi_m(j, q) (Challenge.lean)"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
-    - declaration: "PersuasiveCal.mainTheorem2"
-      file: "PersuasiveCal/Master.lean"
-      specification: "PersuasiveCal.MainTheorem2_Prop (PersuasiveCal/Statement.lean)"
+    - declaration: "PersuasiveCal.distCal_scdl_sharpening"
+      file: "PersuasiveCal/HingeIntegral.lean"
+      specification: "Explicit-constant DistCal sharpening DistCal(D) <= sqrt(2 * SCDL(D)) + (3/2) * SCDL(D) (Challenge.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "PersuasiveCal.mainTheorem1c_holds"
+      file: "PersuasiveCal/HingeIntegral.lean"
+      specification: "Quantitative sqrt(1 - rho) structural inversion across VCDL, CDL, and SCDL_m (Challenge.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "PersuasiveCal.mainTheorem2b_i_holds"
+      file: "PersuasiveCal/MultiReceiverDecCal.lean"
+      specification: "Universal d = 1, N >= 1 convex-fiber DecCE = 0 equivalence to perfect calibration (Challenge.lean)"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+    - declaration: "PersuasiveCal.mainTheorem2b_ii_holds"
+      file: "PersuasiveCal/MultiReceiverDecCal.lean"
+      specification: "Sharp N = 2, d = 2 breakdown at DecCE = 0: exact pi_01* > 0, closed attainment, strict unmediated unattainability, and strict-interior approximation (Challenge.lean)"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
     - declaration: "PersuasiveCal.mainTheorem3"
       file: "PersuasiveCal/Master.lean"
-      specification: "PersuasiveCal.MainTheorem3_Prop (PersuasiveCal/Statement.lean)"
+      specification: "PersuasiveCal.MainTheorem3_Prop: complete 3-regime (epsilon, gamma) phase diagram for binary-action gamma-Hurwicz skeptical receivers (Challenge.lean)"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
-    - declaration: "PersuasiveCal.mainTheorem4"
-      file: "PersuasiveCal/Master.lean"
-      specification: "PersuasiveCal.MainTheorem4_Prop (PersuasiveCal/Statement.lean)"
+    - declaration: "PersuasiveCal.mainTheorem4a_holds"
+      file: "PersuasiveCal/SCDLLPDuality.lean"
+      specification: "Unconditional SCDL(D) <= 1/2 and exact dyadic collapse SCDL(D) <= epsilon <-> SCDL_{2^k}(D) <= epsilon (Challenge.lean)"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
-    - declaration: "PersuasiveCal.nvSuite"
-      file: "PersuasiveCal/Master.lean"
-      specification: "PersuasiveCal.NVSuite_Prop (PersuasiveCal/Statement.lean)"
-      sorry_count: 0
-      axioms: ["propext", "Classical.choice", "Quot.sound"]
-    - declaration: "PersuasiveCal.persuasiveCalMaster"
-      file: "PersuasiveCal/Master.lean"
-      specification: "Conjunction of FoundationSpec_Prop, MainTheorem1_Prop through MainTheorem4_Prop, and NVSuite_Prop (PersuasiveCal/Statement.lean)"
-      sorry_count: 0
-      axioms: ["propext", "Classical.choice", "Quot.sound"]
-    - declaration: "PersuasiveCal.persuasiveCal_universal_summary"
-      file: "PersuasiveCal/Master.lean"
-      specification: "Universal summary projecting DistCal/sqrt(1-rho) tightening, Regime III epistemic blackout cliff, exact dyadic SCDL collapse, and algebraic LP-SCDL strong duality"
+    - declaration: "PersuasiveCal.mainTheorem4c_holds"
+      file: "PersuasiveCal/SCDLLPDuality.lean"
+      specification: "Exact O(m^2 + n m)-size perspective LP-SCDL feasibility equivalence, weak duality, and strong duality over R (Challenge.lean)"
       sorry_count: 0
       axioms: ["propext", "Classical.choice", "Quot.sound"]
 automation:
@@ -150,43 +169,51 @@ automation:
     - method: "agent"
       framework: "Google Antigravity"
       tool_setup: "Human-directed proof exploration, Lean 4.36.0 formalization, pure-stdlib Zero-Float Python verification, and manuscript drafting under human soundness and specification control."
-  notes: "The human author directed problem selection, model minimalism and canonical-anchor fidelity auditing of PersuasiveCal/Statement.lean against rendered PDFs of arXiv:2504.03211v1, arXiv:2605.17749v2, and arXiv:2505.16141v1, prior-art attribution separating classical tools (Blackwell/Kamenica-Gentzkow, Schervish, Brier/Gneiting-Raftery, Foster-Vohra, BGHN23 DistCal, Hu-Wu CDL/VCDL, Ghirardato-Maccheroni-Marinacci/Gilboa-Schmeidler, Fourier-Motzkin/Farkas, Karp SUBSET-SUM/PARTITION), and explicit preservation of scope and all five open boundaries."
+  notes: "The human author directed problem selection, model minimalism and canonical-anchor fidelity auditing of PersuasiveCal/Statement.lean and Challenge.lean against rendered PDFs of arXiv:2504.03211v1, arXiv:2605.17749v2, and arXiv:2505.16141v1, prior-art attribution separating classical tools, and explicit preservation of scope and all five open boundaries."
 fidelity:
-  divergences: "PersuasiveCal/Statement.lean conservatively unifies and extends A1/A2/A3 with three free parameters (epsilon, m, gamma) over finite discrete domains and exact reals R. Transparent specification conventions documented in REVIEW_GUIDE.md Section 5: (1) MainTheorem4_Prop clause (4b) proves exact Kx amplification under VCDL and SCDL_{8K} (equality) and at least Kx amplification under CDL (K * cdl(revBefore K) <= cdl(revAfter K), formalized as a lower inequality without asserting strictness); (2) MainTheorem3_Prop clause (3b-II) proves skepticalRelWelfare = -min(tau - theta_bar, (1 - gamma) * epsilon), giving strict receiver welfare degradation R_strat < R_0 for gamma in (1 - tau, 1) and exact boundary equality R_strat = R_0 at gamma = 1 (still strictly below pre-blackout honest welfare R_0 + gamma * epsilon); (3) honest predictor hypothesis (forall k, D.p k = D.q k) includes zero-mass atoms as a lossless normalization; (4) NV4 witnesses a non-binding extreme dual (psi_e = 1, alpha = 0, beta = 0) while binding interior duals are covered universally by (4c) and explicitly verified at m = 4, epsilon = 1/8 in verify/checks.py; (5) clause (2a-ii)'s existential br selects only off-support boundary tie-breaking while support values br(p_a) = a are uniquely forced; (6) LP-SCDL (4c) and SUBSET-SUM/PARTITION (4d) are formalized as exact real-arithmetic LP duality and exact logical equivalences (<->) over R rather than Turing-machine bit-complexity reductions; (7) zero-mass conditional means in softBinnedDist/gridChannelDist/detDist are totalized safely without affecting mass-weighted sums. All five open boundaries remain explicitly preserved. Preliminary exploratory rational LP/Farkas scripts were used solely for candidate-parameter discovery prior to exact verification and are not shipped as proof evidence."
+  divergences: "Challenge.lean and PersuasiveCal/Statement.lean formalize finite-support discrete calibration distributions over exact reals R with three free parameters (epsilon, m, gamma). Transparent specification conventions (REVIEW_GUIDE.md Section 5): (1) LP-SCDL (mainTheorem4c_holds) is formalized over exact reals R as an O(m^2 + n m)-variable/constraint linear program with exact feasibility equivalence and algebraic Farkas strong duality, strictly separated from Turing-machine bit-complexity LP solvability; (2) mainTheorem3 proves skepticalRelWelfare = -min(tau - theta_bar, (1 - gamma) * epsilon), giving strict receiver welfare degradation R_strat < R_0 for gamma in (1 - tau, 1) and exact boundary equality R_strat = R_0 at gamma = 1 (still strictly below pre-blackout honest welfare R_0 + gamma * epsilon), formalizes the blackout cliff height algebraically at the Regime II boundary epsilon = epsStrat vs. V = 0 for all epsilon > epsStrat (without a topological limit), and applies the honest hypothesis (forall k, D.p k = D.q k) losslessly across zero-mass atoms; (3) mainTheorem2b_ii_holds exports the two closed-form upper bounds on pi_01* (proved in MultiReceiverDecCal.lean via two 7-term algebraic dual identities) and states mediated attainment via ValidClosed vs. unmediated strict unattainability via deterministic prediction-to-action consistency on positive-mass atoms; (4) zero-mass conditional means in gridChannelDist (and outside comparator.json in softBinnedDist/detDist) are safely totalized to 0 without affecting mass-weighted sums; (5) outside comparator.json, the full repository also contains FoundationSpec, uniform-shift/4-way/clustered-threshold/K-times revelation (exact Kx for VCDL/SCDL_{8K} and >= Kx for CDL)/deterministic SUBSET-SUM and PARTITION logical equivalences over R, and witnesses NV1-NV5. All five open boundaries remain explicitly preserved. Preliminary exploratory rational LP/Farkas scripts were used solely for candidate-parameter discovery prior to exact verification and are not shipped as proof evidence."
 review:
   status: "self-assessed"
   reviewers: ["Yoon-Jong Lee"]
-  notes: "Self-assessed human specification review against A1/A2/A3 (REVIEW_GUIDE.md), automated fail-closed Tier 0/1a/1b/2/3 axiom, computability, and extended meta/IO/partial source checks (scripts/check_axioms.lean), machine-checked specification sanity checks (scripts/specification_checks.lean, zero IO), sequential lake env leanchecker -v replay across all 8 declaration modules, and pure-stdlib Zero-Float exact Python verification (verify/test_verify.py). Not externally peer-reviewed."
+  notes: "Self-assessed human specification review against A1/A2/A3 (REVIEW_GUIDE.md), automated fail-closed Tier 0/1a/1b/2/3 axiom, computability, and extended meta/IO/partial source checks (scripts/check_axioms.lean), machine-checked specification sanity checks (scripts/specification_checks.lean, zero IO), sequential lake env leanchecker -v replay across all 8 declaration modules, local Lean 4.36 Challenge/Solution kernel diff, and pure-stdlib Zero-Float exact Python verification (verify/test_verify.py). Not externally peer-reviewed."
 alignment:
   namespace: "PersuasiveCal"
   statement_file: "PersuasiveCal/Statement.lean"
   master_file: "PersuasiveCal/Master.lean"
   statements:
-    - source: "FoundationSpec: Exact recovery of Schervish (1989), Kamenica-Gentzkow (2011), and Canonical Anchors A1 (Ex. 3.2), A2 (Lems. 2.1-2.2, Def. 3.1, Lems. 3.2, 3.4, Thm. 4.2, SCFDL_{m,m} = 0), and A3 (Thm. 2.1)"
-      lean: "PersuasiveCal.FoundationSpec_Prop / PersuasiveCal.foundationSpec"
-      module: "PersuasiveCal/Master.lean"
+    - source: "Main Theorem 1(a) part 1: Exact finite discrete SCDL_m hinge-sum identity"
+      lean: "PersuasiveCal.scfdl_sum_eq_phiWeighted"
+      module: "PersuasiveCal/HingeIntegral.lean"
       status: "proved"
-    - source: "Main Theorem 1: Discrete SCDL_m hinge-sum identity, quadratic sandwich, explicit-constant DistCal tightening of A2 Thm. 6.1, uniform shift explosion & same-instance 3-way ladder separation, and sqrt(1 - rho) inversion of A1 Thm. 3.1(1)"
-      lean: "PersuasiveCal.MainTheorem1_Prop / PersuasiveCal.mainTheorem1"
-      module: "PersuasiveCal/Master.lean"
+    - source: "Main Theorem 1(a) part 2: Pointwise exact quadratic sandwich for discrete hinge kernel phi_m(j, q)"
+      lean: "PersuasiveCal.phiM_quadratic_sandwich"
+      module: "PersuasiveCal/HingeIntegral.lean"
       status: "proved"
-    - source: "Main Theorem 2: Single-instance 4-way ladder hierarchy (m >= 64), tight Omega(K*epsilon) clustered-threshold welfare collapse, and sharp (N, d) dichotomy for A3 Lem. 4.2 at exact DecCE = 0"
-      lean: "PersuasiveCal.MainTheorem2_Prop / PersuasiveCal.mainTheorem2"
-      module: "PersuasiveCal/Master.lean"
+    - source: "Main Theorem 1(a) part 3: Explicit-constant finite-coupling DistCal tightening DistCal(D) <= sqrt(2 * SCDL(D)) + (3/2) * SCDL(D)"
+      lean: "PersuasiveCal.distCal_scdl_sharpening"
+      module: "PersuasiveCal/HingeIntegral.lean"
       status: "proved"
-    - source: "Main Theorem 3: Global K = 1 optimality, ECE_1 = VCDL collapse, seamless 3-regime (epsilon, gamma) phase diagram for gamma-Hurwicz skeptical receivers, Skepticism-Forced Inflation Paradox, and discontinuous epistemic blackout cliff"
+    - source: "Main Theorem 1(c): Quantitative sqrt(1 - rho) structural inversion across VCDL, CDL, and SCDL_m"
+      lean: "PersuasiveCal.mainTheorem1c_holds"
+      module: "PersuasiveCal/HingeIntegral.lean"
+      status: "proved"
+    - source: "Main Theorem 2(b-i): Universal d = 1, N >= 1 convex-fiber DecCE = 0 equivalence to perfect calibration"
+      lean: "PersuasiveCal.mainTheorem2b_i_holds"
+      module: "PersuasiveCal/MultiReceiverDecCal.lean"
+      status: "proved"
+    - source: "Main Theorem 2(b-ii): Sharp N = 2, d = 2 breakdown at exact DecCE = 0 (pi_01* > 0, closed attainment, strict unmediated < pi_01*, strict-interior approximation)"
+      lean: "PersuasiveCal.mainTheorem2b_ii_holds"
+      module: "PersuasiveCal/MultiReceiverDecCal.lean"
+      status: "proved"
+    - source: "Main Theorem 3: Complete 3-regime (epsilon, gamma) phase diagram for binary-action gamma-Hurwicz skeptical receivers, inflation paradox, and blackout cliff"
       lean: "PersuasiveCal.MainTheorem3_Prop / PersuasiveCal.mainTheorem3"
       module: "PersuasiveCal/Master.lean"
       status: "proved"
-    - source: "Main Theorem 4: Exact dyadic SCDL collapse, fixed-tau = 1/4 revelation-principle failure (exact Kx VCDL/SCDL_{8K}, >= Kx CDL), exact perspective LP-SCDL & algebraic Fourier-Motzkin Farkas strong duality, and deterministic SUBSET-SUM / fixed-epsilon PARTITION / single-event infinity-factor integrality dichotomy"
-      lean: "PersuasiveCal.MainTheorem4_Prop / PersuasiveCal.mainTheorem4"
-      module: "PersuasiveCal/Master.lean"
+    - source: "Main Theorem 4(a): Unconditional SCDL(D) <= 1/2 and exact dyadic collapse SCDL(D) <= epsilon <-> SCDL_{2^k}(D) <= epsilon"
+      lean: "PersuasiveCal.mainTheorem4a_holds"
+      module: "PersuasiveCal/SCDLLPDuality.lean"
       status: "proved"
-    - source: "Constructive Witness Suite (NV1-NV5): Concrete kernel-verified rational extremal realizability and non-vacuity witnesses across all four headline theorems"
-      lean: "PersuasiveCal.NVSuite_Prop / PersuasiveCal.nvSuite"
-      module: "PersuasiveCal/Master.lean"
-      status: "proved"
-    - source: "Master conjunction and universal summary across all six top-level specifications"
-      lean: "PersuasiveCal.persuasiveCalMaster / PersuasiveCal.persuasiveCal_universal_summary"
-      module: "PersuasiveCal/Master.lean"
+    - source: "Main Theorem 4(c): Exact O(m^2 + n m)-size perspective LP-SCDL feasibility equivalence, weak duality, and strong duality over R"
+      lean: "PersuasiveCal.mainTheorem4c_holds"
+      module: "PersuasiveCal/SCDLLPDuality.lean"
       status: "proved"
