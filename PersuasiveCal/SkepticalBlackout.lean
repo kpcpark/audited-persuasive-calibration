@@ -17,7 +17,7 @@ from `PersuasiveCal/Statement.lean`:
 3. **Skepticism-Forced Inflation Paradox (`3c`) & `NV3`:** Non-empty survival window
    `(ε_hon⋆, ε_strat⋆]`, exact `1 / τ` survival factor at `γ = 1`, cliff height
    `Δ_cliff(γ) ≥ θ̄ / τ`, and receiver welfare impact (strict degradation `R_strat < R_0`
-   for `γ ∈ (1 - τ, 1)` and exact boundary equality `R_strat = R_0` at `γ = 1`).
+   for `γ ∈ (1 - τ, 1)` with `ε > 0` and exact baseline equality `R_strat = R_0` at `ε = 0` or `γ = 1`).
 -/
 
 namespace PersuasiveCal
@@ -109,7 +109,8 @@ theorem mkTwoPointDist_spec {τ ε γ V p0 q0 : ℝ} (hτ0 : 0 < τ) (hε : 0 �
       add_zero]
   exact ⟨hvalid, hmean, hece, hvcdl, hmass, hrel⟩
 
-/-- Master structural bounds for any finite predictor facing a `γ`-Hurwicz skeptical receiver:
+/-- Master structural bounds for any finite predictor facing a `γ`-skeptical receiver
+blending face-value `p` and worst-case compatible mean `max(0, p - ε/π)`:
 extracts `Π ≤ 1`, unconditional welfare bound `R - R_0 ≤ θ̄ - τ Π`, the `p_min` `VCDL` & honest
 bounds, and the super-critical (`1 - τ < γ`) active-mass floor `γ ε ≤ (1 - τ) Π`. -/
 theorem skeptical_master_bounds {r : ℕ} {D : CalDist r} (hD : D.Valid)

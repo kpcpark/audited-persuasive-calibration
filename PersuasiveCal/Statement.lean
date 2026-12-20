@@ -32,13 +32,14 @@ constructive rational extremal witness suite (`NVSuite_Prop`) for audited persua
   at exact `DecCE = 0` (universal `∀ N ≥ 1` 1D convex-fiber equivalence vs.
   exact closed-form `π_01⋆(τ_1, τ_2; θ̄) > 0` breakdown at `N = 2, d = 2`).
 - **Main Theorem 3:** Global `K = 1` optimality and `ECE_1 = VCDL` collapse
-  for `γ`-Hurwicz skeptical receivers across general finite mean-`θ̄` priors,
-  complete seamless 3-regime `(ε, γ)` phase diagram (including Regime I
-  Branch-B honest plateau), discontinuous epistemic blackout cliff of height
+  for `γ`-skeptical receivers (evaluating the convex blend `(1 - γ) p + γ max(0, p - ε/π)`
+  of face-value reported probability `p` and worst-case compatible mean) across general
+  finite mean-`θ̄` priors, complete seamless 3-regime `(ε, γ)` phase diagram (including
+  Regime I Branch-B honest plateau), discontinuous epistemic blackout cliff of height
   `Δ_cliff(γ) ≥ θ̄ / τ`, and the Skepticism-Forced Inflation Paradox
   (`1 / τ` survival window at `γ = 1` where honest AI blacks out while strategic AI
-  survives, strictly degrading receiver welfare below `R_0` for `γ ∈ (1 - τ, 1)`
-  and attaining `R_strat = R_0` at the maximin boundary `γ = 1`).
+  survives, strictly degrading receiver welfare below `R_0` for `γ ∈ (1 - τ, 1)` with
+  `ε > 0` and attaining baseline equality `R_strat = R_0` at `ε = 0` or `γ = 1`).
 - **Main Theorem 4:** Exact dyadic collapse of verbatim `A2 SCDL`, fixed-`τ = 1/4`
   amplification of `A1 Lem. 5.2`'s revelation-principle contraction (exact `K×`
   under `VCDL` and `SCDL_{8K}` and at least `K×`, i.e., `CDL(after) ≥ K · CDL(before)`,
@@ -76,7 +77,8 @@ specification is proved verbatim in `PersuasiveCal/Master.lean`.
   Blackwell (1953) / Kamenica–Gentzkow (2011), Schervish (1989) elementary-score
   integral identity, Brier (1950) / Gneiting–Raftery (2007), Foster–Vohra (1997,
   1998), Błasiok–Gopalan–Hu–Nakkiran (2023 `DistCal`), Hu–Wu (2024 `CDL`/`VCDL`),
-  Ghirardato–Maccheroni–Marinacci (2004) / Gilboa–Schmeidler (1989), Fourier–Motzkin
+  Gilboa–Schmeidler (1989) maximin (contrasted with endpoint-weighted `α`-maxmin of
+  Ghirardato–Maccheroni–Marinacci 2004), Fourier–Motzkin
   / Farkas (1902), Karp (1972) `SUBSET-SUM` / `PARTITION`, and base theorems of
   A1, A2, A3.
 - **Preserved Open Boundaries:**
@@ -86,7 +88,8 @@ specification is proved verbatim in `PersuasiveCal/Master.lean`.
   3. Exact polynomial-time computability of optimal unrounded (`m = ∞`, exact `CDL`)
      persuasive calibration for general `n`-event, `K`-action instances.
   4. Finite-sample empirical estimation & online sequential persuasion under `SCDL`.
-  5. General `K ≥ 3`-action multi-message games with `γ`-Hurwicz skeptical receivers.
+  5. General `K ≥ 3`-action multi-message games with `γ`-skeptical receivers
+     (and endpoint-weighted Hurwicz `(1 - γ) U + γ L` variants).
 -/
 
 namespace PersuasiveCal
@@ -336,7 +339,7 @@ def CorrPred2D.IsDecCalZero {r : ℕ} (P : CorrPred2D r) : Prop :=
 def CorrPred2D.mass01 {r : ℕ} (P : CorrPred2D r) : ℝ :=
   ∑ k : Fin r, if P.a1 k = false ∧ P.a2 k = true then P.pi k else 0
 
-/-- Division-free `γ`-Hurwicz skeptical activation condition (`π > 0 ∧ q̂_γ(p, π, ε) ≥ τ`). -/
+/-- Division-free `γ`-skeptical activation blending face-value `p` and worst-case mean `max(0, p - ε/π)`. -/
 def IsSkepticalActive (τ ε γ p piVal : ℝ) : Prop :=
   0 < piVal ∧ τ * piVal ≤ (1 - γ) * p * piVal + γ * max 0 (p * piVal - ε)
 
@@ -600,8 +603,9 @@ def MainTheorem2_Prop : Prop :=
 /-- **Main Theorem 3:** Complete 3-regime `(ε, γ)` phase diagram, global `K = 1` optimality
 & `ECE_1 = VCDL` collapse, discontinuous epistemic blackout cliff, Skepticism-Forced
 Inflation Paradox (`1 / τ` survival window at `γ = 1`), and receiver welfare impact
-(strict degradation `R_strat < R_0` for `γ ∈ (1 - τ, 1)` and exact boundary equality
-`R_strat = R_0` at `γ = 1`, strictly below pre-blackout honest welfare `R_0 + γ ε`). -/
+(strict degradation `R_strat < R_0` for `γ ∈ (1 - τ, 1)` with `ε > 0` and exact baseline
+equality `R_strat = R_0` at `ε = 0` or `γ = 1`, strictly below pre-blackout honest welfare
+`R_0 + γ ε` whenever `ε > 0`). -/
 def MainTheorem3_Prop : Prop :=
   ∀ (θbar τ ε γ : ℝ), 0 < θbar → θbar < τ → τ < 1 → 0 ≤ ε → 0 ≤ γ → γ ≤ 1 →
     -- (3a/3b-I) Regime I (Sub-Critical, γ ≤ 1 - τ): zero blackout + Branch-B honest plateau

@@ -10,12 +10,15 @@ public import Mathlib.Data.Fintype.BigOperators
 Mathlib-only specification of nine standalone original theorems over finite-support calibration
 distributions and exact real arithmetic `ℝ` (parameters `ε ≥ 0`, `m ≥ 1`, `γ ∈ [0, 1]`):
 (1) discrete `SCDL_m` hinge-sum identity, quadratic sandwich, explicit-constant `DistCal` bound,
-and `√(1 - ρ)` inversion; (2) sharp `(N, d)` dichotomy at `DecCE = 0` (`d = 1` equivalence vs.
-exact `N = 2, d = 2` breakdown `π_01⋆ > 0`); (3) 3-regime `(ε, γ)` phase diagram for binary-action
-`γ`-Hurwicz skeptical receivers, inflation paradox, and blackout cliff; (4) exact dyadic `SCDL`
-collapse and exact perspective `LP-SCDL` equivalence & strong duality over `ℝ` (bit-complexity
-LP solving lies outside `ℝ`). Outside `comparator.json`, `PersuasiveCal/` also contains baseline
-recovery (`FoundationSpec`), remaining extensions, and concrete witnesses `NV1`–`NV5`.
+and `√(1 - ρ)` / post-binning `√(1 - ρ_m)` inversion; (2) sharp `(N, d)` dichotomy at `DecCE = 0`
+(`d = 1` equivalence vs. exact `N = 2, d = 2` breakdown `π_01⋆ > 0`); (3) 3-regime `(ε, γ)` phase
+diagram for binary-action `γ`-skeptical receivers blending face-value trust `p` with worst-case
+compatible mean `max(0, p - ε/π)`, inflation paradox, welfare impact (`R_strat < R_0` for `γ ∈ (1 - τ, 1)`
+with `ε > 0`; `R_strat = R_0` at `ε = 0` or `γ = 1`), and blackout cliff; (4) exact dyadic `SCDL`
+collapse (`0 < ε ≤ 1/2`) and exact grid-restricted `LP-SCDL` equivalence & strong duality over `ℝ`
+(nonnegative multipliers `α_i ≥ 0, 0 ≤ β_{i,j} ≤ α_i`; bit-complexity LP solving lies outside `ℝ`).
+Outside `comparator.json`, `PersuasiveCal/` also contains baseline recovery (`FoundationSpec`),
+remaining extensions, and concrete witnesses `NV1`–`NV5`.
 -/
 
 namespace PersuasiveCal
@@ -149,7 +152,7 @@ def CorrPred2D.IsDecCalZero {r : ℕ} (P : CorrPred2D r) : Prop :=
 /-- Sender utility `π_{01} = Pr[a_1 = 0, a_2 = 1]` in the 2-receiver correlated game. -/
 def CorrPred2D.mass01 {r : ℕ} (P : CorrPred2D r) : ℝ :=
   ∑ k : Fin r, if P.a1 k = false ∧ P.a2 k = true then P.pi k else 0
-/-- Division-free `γ`-Hurwicz skeptical activation condition (`π > 0 ∧ q̂_γ(p, π, ε) ≥ τ`). -/
+/-- Division-free `γ`-skeptical activation blending face-value `p` and worst-case mean `max(0, p - ε/π)`. -/
 def IsSkepticalActive (τ ε γ p piVal : ℝ) : Prop :=
   0 < piVal ∧ τ * piVal ≤ (1 - γ) * p * piVal + γ * max 0 (p * piVal - ε)
 /-- Active probability mass of a `γ`-skeptical receiver facing predictor `D`. -/

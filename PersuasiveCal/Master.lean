@@ -38,10 +38,11 @@ zero `sorry`, zero custom `axiom`, zero `native_decide`, zero private dependenci
    (`< π⋆`) under any unmediated deterministic best-response rule, and exact supremum
    approached within arbitrary `δ > 0` by strict-interior zero-tie-breaking predictors (2b).
 4. `mainTheorem3 : MainTheorem3_Prop` — Exact 3-regime phase diagram for the
-   `γ`-skeptical receiver (`Regime I` sub-critical, `Regime II` super-critical survival
+   `γ`-skeptical receiver blending face-value trust `p` and worst-case compatible mean
+   `max(0, p - ε/π)` (`Regime I` sub-critical, `Regime II` super-critical survival
    window with honest blackout vs. strategic survival and receiver welfare impact
-   `R_strat < R_0` for `γ ∈ (1 - τ, 1)` and `R_strat = R_0` at `γ = 1`, and
-   `Regime III` total epistemic blackout cliff) plus sharp `1 / τ` survival-window ratio.
+   `R_strat < R_0` for `γ ∈ (1 - τ, 1)` with `ε > 0` and `R_strat = R_0` at `ε = 0` or `γ = 1`,
+   and `Regime III` total epistemic blackout cliff) plus sharp `1 / τ` survival-window ratio.
 5. `mainTheorem4 : MainTheorem4_Prop` — Unconditional `SCDL ≤ 1 / 2` and exact dyadic
    collapse `SCDL ≤ ε ↔ SCDL_{2^k} ≤ ε` (4a); fixed-`τ = 1 / 4` revelation-principle
    failure of `A1 Lem. 5.2` with exact `K×` amplification under `VCDL` and `SCDL_{8K}`
